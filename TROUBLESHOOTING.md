@@ -41,7 +41,7 @@ Open your browser's developer console (F12) and check for any errors:
 The features work even if the backend is down, but some data might not load. To get full functionality:
 
 ```bash
-cd StudySphere-backend
+cd NEXORA-backend
 npm start
 ```
 
@@ -117,7 +117,7 @@ If features are still not visible:
 
 3. **Verify File Structure**:
    ```
-   StudySphere/src/
+   NEXORA/src/
    ├── contexts/
    │   ├── GameStateContext.js ✅
    │   ├── TimerContext.js ✅

@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Container, Typography, Box, TextField, Button, Grid, Card, CardContent, CardHeader, Avatar, IconButton } from '@mui/material';
+import { TextField, Button, Grid, Card, CardContent, CardHeader, Avatar, IconButton, Typography } from '@mui/material';
 import ForumIcon from '@mui/icons-material/Forum';
 import AddCommentIcon from '@mui/icons-material/AddComment';
 import PersonIcon from '@mui/icons-material/Person';
+import { PageContainer, PageHeader, FormRow } from '../ui';
 
 const Forum = () => {
   const [posts, setPosts] = useState([
@@ -21,18 +22,19 @@ const Forum = () => {
   };
 
   return (
-    <Container maxWidth="md" sx={{ mt: 4 }}>
-      <Typography variant="h4" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <ForumIcon color="primary" sx={{ fontSize: 36 }} /> Forum
-      </Typography>
-      <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 2 }}>{posts.length} posts</Typography>
-      <Box sx={{ display: 'flex', gap: 2, mb: 3, alignItems: 'center' }}>
-        <TextField label="Name" value={author} onChange={e => setAuthor(e.target.value)} fullWidth />
-        <TextField label="Message" value={content} onChange={e => setContent(e.target.value)} fullWidth />
-        <IconButton color="primary" onClick={handleAdd} size="large">
-          <AddCommentIcon sx={{ fontSize: 40 }} />
+    <PageContainer maxWidth="md">
+      <PageHeader
+        icon={<ForumIcon color="primary" sx={{ fontSize: 36 }} />}
+        title="Forum"
+        subtitle={`${posts.length} posts`}
+      />
+      <FormRow sx={{ mb: 3 }}>
+        <TextField label="Name" value={author} onChange={e => setAuthor(e.target.value)} fullWidth sx={{ flex: { sm: 1 }, minWidth: { sm: 140 } }} />
+        <TextField label="Message" value={content} onChange={e => setContent(e.target.value)} fullWidth sx={{ flex: { sm: 2 }, minWidth: { sm: 200 } }} />
+        <IconButton color="primary" onClick={handleAdd} size="large" aria-label="Add post" sx={{ alignSelf: { xs: 'flex-end', sm: 'center' } }}>
+          <AddCommentIcon sx={{ fontSize: 32 }} />
         </IconButton>
-      </Box>
+      </FormRow>
       <Grid container spacing={3}>
         {posts.map((post, idx) => (
           <Grid item xs={12} sm={6} md={4} key={idx}>
@@ -49,8 +51,8 @@ const Forum = () => {
           </Grid>
         ))}
       </Grid>
-    </Container>
+    </PageContainer>
   );
 };
 
-export default Forum; 
+export default Forum;

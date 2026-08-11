@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Container, Typography, Box, TextField, Button, Card, CardContent, Avatar, List, ListItem, ListItemText, Grid, Paper } from '@mui/material';
+import { Typography, Box, TextField, Button, Card, CardContent, Avatar, List, ListItem, Paper } from '@mui/material';
 import SmartToyIcon from '@mui/icons-material/SmartToy';
 import SendIcon from '@mui/icons-material/Send';
 import PersonIcon from '@mui/icons-material/Person';
+import { PageContainer } from '../ui';
 
 const AITutor = () => {
   const [messages, setMessages] = useState([
@@ -25,7 +26,7 @@ const AITutor = () => {
   }, [messages]);
 
   return (
-    <Container maxWidth="sm" sx={{ mt: 4 }}>
+    <PageContainer maxWidth="sm" sx={{ mt: 4, mb: 4 }}>
       <Paper elevation={4} sx={{ p: 0, overflow: 'hidden' }}>
         <Box sx={{ bgcolor: 'primary.main', color: '#fff', p: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
           <SmartToyIcon sx={{ fontSize: 32 }} />
@@ -38,7 +39,7 @@ const AITutor = () => {
                 <Avatar sx={{ bgcolor: msg.from === 'ai' ? 'primary.main' : 'secondary.main', mr: 2 }}>
                   {msg.from === 'ai' ? <SmartToyIcon /> : <PersonIcon />}
                 </Avatar>
-                <Card sx={{ bgcolor: msg.from === 'ai' ? 'primary.light' : 'secondary.light', color: 'text.primary', minWidth: 0, flex: 1 }}>
+                <Card sx={{ bgcolor: msg.from === 'ai' ? 'action.hover' : 'action.selected', color: 'text.primary', minWidth: 0, flex: 1 }}>
                   <CardContent sx={{ py: 1.5, px: 2 }}>
                     <Typography variant="body1">{msg.text}</Typography>
                   </CardContent>
@@ -48,13 +49,35 @@ const AITutor = () => {
             <div ref={chatEndRef} />
           </List>
         </Box>
-        <Box sx={{ display: 'flex', gap: 2, p: 2, borderTop: '1px solid #eee', bgcolor: 'background.paper' }}>
-          <TextField label="Ask a question..." value={input} onChange={e => setInput(e.target.value)} fullWidth onKeyDown={e => { if (e.key === 'Enter') handleSend(); }} />
-          <Button variant="contained" onClick={handleSend} endIcon={<SendIcon />} sx={{ minWidth: 100 }}>Send</Button>
+        <Box sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 2,
+          p: 2,
+          borderTop: 1,
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
+        }}>
+          <TextField
+            label="Ask a question..."
+            value={input}
+            onChange={e => setInput(e.target.value)}
+            fullWidth
+            sx={{ flex: 1, minWidth: { xs: '100%', sm: 200 } }}
+            onKeyDown={e => { if (e.key === 'Enter') handleSend(); }}
+          />
+          <Button
+            variant="contained"
+            onClick={handleSend}
+            endIcon={<SendIcon sx={{ fontSize: '1.25rem' }} />}
+            sx={{ width: { xs: '100%', sm: 'auto' }, minWidth: { sm: 100 } }}
+          >
+            Send
+          </Button>
         </Box>
       </Paper>
-    </Container>
+    </PageContainer>
   );
 };
 
-export default AITutor; 
+export default AITutor;

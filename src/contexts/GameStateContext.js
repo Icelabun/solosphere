@@ -1,6 +1,7 @@
 import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
 import axiosInstance from '../utils/axiosInstance';
 import { useAuth } from './AuthContext';
+import { useToast } from './ToastContext';
 
 const GameStateContext = createContext(null);
 
@@ -10,6 +11,13 @@ export const GameStateProvider = ({ children }) => {
     // User Stats
     totalXP: 0,
     level: 1,
+    rank: 'Novice',
+    coins: 250,
+    inventory: {
+      dungeonKeys: 2,
+      streakFreeze: 1,
+      healingPotion: 0,
+    },
     dailyStreak: 0,
     
     // Progress
@@ -61,6 +69,7 @@ export const GameStateProvider = ({ children }) => {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { push } = useToast();
 
   // Fetch user game state from backend
   const fetchGameState = useCallback(async () => {
@@ -112,6 +121,9 @@ export const GameStateProvider = ({ children }) => {
         ...prev,
         totalXP: userData.totalXP || user?.totalXP || 0,
         level: userData.level || user?.level || 1,
+        rank: userData.rank || user?.rank || prev.rank,
+        coins: userData.coins || user?.coins || prev.coins,
+        inventory: userData.inventory || user?.inventory || prev.inventory,
         dailyStreak: userData.dailyStreak || user?.dailyStreak || 0,
         achievements: achievements,
         progressData: progressData || prev.progressData,
@@ -140,15 +152,20 @@ export const GameStateProvider = ({ children }) => {
       ...prev,
       ...updates,
     }));
-  }, []);
+  }, [push]);
 
   // Add XP and update level
+  const getRankFromLevel = (level) => {
+    const tiers = ['Novice', 'Adept', 'Veteran', 'Elite', 'Master', 'Legend'];
+    return `${tiers[Math.min(Math.floor((level - 1) / 5), tiers.length - 1)]} Hunter`;
+  };
+
   const addXP = useCallback((amount, source = 'unknown') => {
     setGameState(prev => {
       const newTotalXP = prev.totalXP + amount;
       const newLevel = Math.floor(Math.sqrt(newTotalXP / 100)) + 1;
       const leveledUp = newLevel > prev.level;
-      
+      const newRank = leveledUp ? getRankFromLevel(newLevel) : prev.rank;
       const reward = {
         type: 'xp',
         amount,
@@ -157,12 +174,72 @@ export const GameStateProvider = ({ children }) => {
         leveledUp,
       };
 
+      if (leveledUp) {
+        push(`Level up! You reached level ${newLevel}`, { type: 'success' });
+      } else {
+        push(`+${amount} XP`, { type: 'info' });
+      }
+
       return {
         ...prev,
         totalXP: newTotalXP,
         level: newLevel,
+        rank: newRank,
         totalRewardsEarned: prev.totalRewardsEarned + amount,
         recentRewards: [reward, ...prev.recentRewards.slice(0, 9)],
+      };
+    });
+  }, [push]);
+
+  const addCoins = useCallback((amount) => {
+    if (!amount) return;
+    setGameState(prev => ({
+      ...prev,
+      coins: prev.coins + amount,
+    }));
+  }, []);
+
+  const addItem = useCallback((itemKey, count = 1) => {
+    if (!itemKey || count <= 0) return;
+    setGameState(prev => ({
+      ...prev,
+      inventory: {
+        ...prev.inventory,
+        [itemKey]: (prev.inventory[itemKey] || 0) + count,
+      },
+    }));
+  }, []);
+
+  const awardDungeonRewards = useCallback((rewards) => {
+    if (!rewards) return;
+    setGameState(prev => {
+      const newTotalXP = prev.totalXP + (rewards.totalXP || 0);
+      const newLevel = Math.floor(Math.sqrt(newTotalXP / 100)) + 1;
+      const leveledUp = newLevel > prev.level;
+      const newRank = leveledUp ? getRankFromLevel(newLevel) : prev.rank;
+
+      return {
+        ...prev,
+        totalXP: newTotalXP,
+        level: newLevel,
+        rank: newRank,
+        coins: prev.coins + (rewards.coins || 0),
+        inventory: {
+          ...prev.inventory,
+          ...(rewards.items || {}),
+        },
+        totalRewardsEarned: prev.totalRewardsEarned + (rewards.totalXP || 0),
+        recentRewards: [
+          {
+            type: 'dungeon',
+            amount: rewards.totalXP || 0,
+            coins: rewards.coins || 0,
+            source: 'Dungeon Victory',
+            timestamp: Date.now(),
+            leveledUp,
+          },
+          ...prev.recentRewards.slice(0, 9),
+        ],
       };
     });
   }, []);
@@ -215,6 +292,9 @@ export const GameStateProvider = ({ children }) => {
       );
       
       if (alreadyHasAchievement) return prev;
+
+      // Fire toast
+      try { push(`Achievement unlocked: ${achievement.name || achievement.title}`, { type: 'success' }); } catch (e) {}
 
       return {
         ...prev,
@@ -276,6 +356,9 @@ export const GameStateProvider = ({ children }) => {
     error,
     updateGameState,
     addXP,
+    addCoins,
+    addItem,
+    awardDungeonRewards,
     updateStreak,
     recordActivity,
     updatePerformanceMetrics,

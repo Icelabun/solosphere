@@ -1,60 +1,70 @@
 import React, { useState } from 'react';
-import { Container, Typography, Box, TextField, Button, Grid, Card, CardContent, CardHeader, Checkbox, IconButton } from '@mui/material';
-import SchoolIcon from '@mui/icons-material/School';
-import AddTaskIcon from '@mui/icons-material/AddTask';
-import AssignmentTurnedInIcon from '@mui/icons-material/AssignmentTurnedIn';
+import { Box, Container, Grid, Paper, Typography, Button, Chip } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
+import { useSound } from '../../contexts/SoundContext';
+import PortalOverlay from '../animations/PortalOverlay';
+
+const STAGES = [
+  { id: 'floor-1', title: 'Floor 1: Syntax Sanctuary', difficulty: 'Easy', requiredLevel: 1, xp: 50, coins: 20, locked: false },
+  { id: 'floor-2', title: 'Floor 2: Logic Labyrinth', difficulty: 'Medium', requiredLevel: 3, xp: 120, coins: 60, locked: false },
+  { id: 'floor-3', title: 'Floor 3: Boss Arena', difficulty: 'Hard', requiredLevel: 6, xp: 400, coins: 200, locked: true },
+];
+
+const StageCard = ({ s, onEnter }) => (
+  <Paper sx={{ p: 3, bgcolor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.04)', borderRadius: 2, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+    <Box>
+      <Chip label={s.difficulty} color={s.locked ? 'default' : 'primary'} size="small" sx={{ mb: 2 }} />
+      <Typography variant="h6" sx={{ fontWeight: 800 }}>{s.title}</Typography>
+      <Typography variant="caption" color="text.secondary">Required Level: {s.requiredLevel}</Typography>
+    </Box>
+
+    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
+      <Box>
+        <Typography variant="subtitle2">Rewards</Typography>
+        <Typography variant="caption" color="text.secondary">{s.xp} XP • {s.coins} coins</Typography>
+      </Box>
+      <Button disabled={s.locked} variant={s.locked ? 'contained' : 'outlined'} onClick={() => onEnter(s)}>Enter</Button>
+    </Box>
+  </Paper>
+);
 
 const StudyDungeon = () => {
-  const [tasks, setTasks] = useState([
-    { text: 'Read Chapter 1', done: false },
-    { text: 'Complete Math Assignment', done: false },
-  ]);
-  const [input, setInput] = useState('');
+  const navigate = useNavigate();
+  const { playSound } = useSound();
+  const [portalOpen, setPortalOpen] = useState(false);
+  const [selectedStage, setSelectedStage] = useState(null);
 
-  const handleAdd = () => {
-    if (input) {
-      setTasks([...tasks, { text: input, done: false }]);
-      setInput('');
+  const handleEnter = (stage) => {
+    setSelectedStage(stage);
+    setPortalOpen(true);
+    playSound('enter_dungeon', { volume: 0.65 });
+  };
+
+  const onPortalComplete = () => {
+    setPortalOpen(false);
+    if (selectedStage) {
+      navigate('/study-dungeon/play', { state: { stage: selectedStage } });
     }
   };
 
-  const handleToggle = idx => {
-    setTasks(tasks.map((task, i) => i === idx ? { ...task, done: !task.done } : task));
-  };
-
   return (
-    <Container maxWidth="md" sx={{ mt: 4 }}>
-      <Typography variant="h4" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <SchoolIcon color="primary" sx={{ fontSize: 36 }} /> Study Dungeon
-      </Typography>
-      <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 2 }}>{tasks.length} tasks</Typography>
-      <Box sx={{ display: 'flex', gap: 2, mb: 3, alignItems: 'center' }}>
-        <TextField label="New Task" value={input} onChange={e => setInput(e.target.value)} fullWidth />
-        <IconButton color="primary" onClick={handleAdd} size="large">
-          <AddTaskIcon sx={{ fontSize: 40 }} />
-        </IconButton>
-      </Box>
-      <Grid container spacing={3}>
-        {tasks.map((task, idx) => (
-          <Grid item xs={12} sm={6} md={4} key={idx}>
-            <Card elevation={3} sx={{ bgcolor: task.done ? 'success.light' : 'background.paper' }}>
-              <CardHeader
-                avatar={<Checkbox checked={task.done} onChange={() => handleToggle(idx)} color="success" />}
-                title={task.text}
-                subheader={task.done ? 'Completed' : 'Pending'}
-                action={task.done ? <AssignmentTurnedInIcon color="success" /> : null}
-              />
-              <CardContent>
-                <Typography variant="body2" color="text.secondary">
-                  {task.done ? 'Great job! Task completed.' : 'Keep going! You can do it.'}
-                </Typography>
-              </CardContent>
-            </Card>
-          </Grid>
-        ))}
-      </Grid>
-    </Container>
+    <Box sx={{ minHeight: '80vh', py: 6, background: 'transparent' }}>
+      <Container maxWidth="lg">
+        <Typography variant="overline" sx={{ color: 'primary.light', fontWeight: 800 }}>DUNGEON</Typography>
+        <Typography variant="h4" sx={{ fontWeight: 900, mb: 4 }}>Choose a Floor</Typography>
+
+        <Grid container spacing={3}>
+          {STAGES.map((s) => (
+            <Grid item xs={12} sm={6} md={4} key={s.id}>
+              <StageCard s={s} onEnter={handleEnter} />
+            </Grid>
+          ))}
+        </Grid>
+      </Container>
+      <PortalOverlay open={portalOpen} onComplete={onPortalComplete} message={selectedStage ? `Warping to ${selectedStage.title}...` : 'Preparing portal...'} />
+    </Box>
   );
 };
 
-export default StudyDungeon; 
+export default StudyDungeon;
+ 

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Container, Typography, Box, TextField, Button, Grid, Card, CardContent, CardActions, IconButton } from '@mui/material';
+import { TextField, Grid, Card, CardContent, IconButton, Typography } from '@mui/material';
 import QuizIcon from '@mui/icons-material/Quiz';
 import AddCircleIcon from '@mui/icons-material/AddCircle';
+import { PageContainer, PageHeader, FormRow } from '../ui';
 
 const Flashcards = () => {
   const [flashcards, setFlashcards] = useState([
@@ -20,17 +21,18 @@ const Flashcards = () => {
   };
 
   return (
-    <Container maxWidth="md" sx={{ mt: 4 }}>
-      <Typography variant="h4" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <QuizIcon color="primary" sx={{ fontSize: 36 }} /> Flashcards
-      </Typography>
-      <Box sx={{ display: 'flex', gap: 2, mb: 3, alignItems: 'center' }}>
-        <TextField label="Question" value={question} onChange={e => setQuestion(e.target.value)} fullWidth />
-        <TextField label="Answer" value={answer} onChange={e => setAnswer(e.target.value)} fullWidth />
-        <IconButton color="primary" onClick={handleAdd} size="large">
-          <AddCircleIcon sx={{ fontSize: 40 }} />
+    <PageContainer maxWidth="md">
+      <PageHeader
+        icon={<QuizIcon color="primary" sx={{ fontSize: 36 }} />}
+        title="Flashcards"
+      />
+      <FormRow sx={{ mb: 3 }}>
+        <TextField label="Question" value={question} onChange={e => setQuestion(e.target.value)} fullWidth sx={{ flex: 1, minWidth: { sm: 160 } }} />
+        <TextField label="Answer" value={answer} onChange={e => setAnswer(e.target.value)} fullWidth sx={{ flex: 1, minWidth: { sm: 160 } }} />
+        <IconButton color="primary" onClick={handleAdd} size="large" aria-label="Add flashcard" sx={{ alignSelf: { xs: 'flex-end', sm: 'center' } }}>
+          <AddCircleIcon sx={{ fontSize: 32 }} />
         </IconButton>
-      </Box>
+      </FormRow>
       <Grid container spacing={3}>
         {flashcards.map((fc, idx) => (
           <Grid item xs={12} sm={6} md={4} key={idx}>
@@ -45,8 +47,8 @@ const Flashcards = () => {
           </Grid>
         ))}
       </Grid>
-    </Container>
+    </PageContainer>
   );
 };
 
-export default Flashcards; 
+export default Flashcards;

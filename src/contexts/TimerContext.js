@@ -3,6 +3,9 @@ import { useSound } from './SoundContext';
 
 const TimerContext = createContext(null);
 
+const LEGACY_TIMERS_KEY = 'studysphere_timers';
+const TIMERS_KEY = 'nexora_timers';
+
 export const TimerProvider = ({ children }) => {
   const { playSound } = useSound();
   const [timers, setTimers] = useState({});
@@ -13,7 +16,12 @@ export const TimerProvider = ({ children }) => {
 
   // Load timers from localStorage on mount
   useEffect(() => {
-    const savedTimers = localStorage.getItem('studysphere_timers');
+    const legacyTimers = localStorage.getItem(LEGACY_TIMERS_KEY);
+    if (legacyTimers && !localStorage.getItem(TIMERS_KEY)) {
+      localStorage.setItem(TIMERS_KEY, legacyTimers);
+    }
+
+    const savedTimers = localStorage.getItem(TIMERS_KEY) ?? legacyTimers;
     if (savedTimers) {
       try {
         const parsed = JSON.parse(savedTimers);
@@ -60,7 +68,7 @@ export const TimerProvider = ({ children }) => {
 
   // Save timers to localStorage whenever they change
   useEffect(() => {
-    localStorage.setItem('studysphere_timers', JSON.stringify(timers));
+    localStorage.setItem(TIMERS_KEY, JSON.stringify(timers));
   }, [timers]);
 
   // Timer countdown logic

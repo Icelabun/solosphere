@@ -241,7 +241,7 @@ const AuthForm = () => {
             textShadow: '0 0 10px rgba(76, 170, 255, 0.5)',
           }}
         >
-          {isLogin ? 'Welcome Back!' : 'Join StudySphere'}
+          {isLogin ? 'Welcome Back!' : 'Join NEXORA'}
         </Typography>
 
         {error && (

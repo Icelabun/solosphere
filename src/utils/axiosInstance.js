@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Create axios instance with default config
 const axiosInstance = axios.create({
-  baseURL: process.env.REACT_APP_API_URL || 'http://localhost:5001', // Fallback to localhost if not defined in .env
+  baseURL: process.env.REACT_APP_API_URL || 'http://localhost:4000', // Fallback to local server port 4000
   withCredentials: true, // Allow cookies and credentials with requests
   headers: {
     'Content-Type': 'application/json',

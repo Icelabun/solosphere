@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link as RouterLink, useNavigate } from 'react-router-dom';
+import { Link as RouterLink, useNavigate, useLocation } from 'react-router-dom';
 import {
   AppBar,
   Toolbar,
@@ -42,7 +42,9 @@ import {
 } from '@mui/icons-material';
 
 import { useStats } from '../../contexts/StatsContext';
+import { useGameState } from '../../contexts/GameStateContext';
 import { useAuth } from '../../contexts/AuthContext';
+import { useThemeMode } from '../../contexts/ThemeModeContext';
 import { useMessages } from '../../hooks/useMessages';
 import { styled } from '@mui/material/styles';
 import SettingsDrawer from './SettingsDrawer';
@@ -129,6 +131,13 @@ const mainMenuItems = [
   { text: 'Progress', icon: <Analytics />, path: '/analytics' },
 ];
 
+const navLinks = [
+  { label: 'Dashboard', href: '/dashboard' },
+  { label: 'Dungeon', href: '/study-dungeon' },
+  { label: 'Leaderboard', href: '/leaderboard' },
+  { label: 'Profile', href: '/profile' },
+];
+
 const allMenuItems = [
   { text: 'Profile', icon: <Person />, path: '/profile', category: 'Profile' },
   { text: 'Dashboard', icon: <Dashboard />, path: '/dashboard', category: 'Profile' },
@@ -145,13 +154,13 @@ const allMenuItems = [
 
 const Navbar = () => {
   const { user, logout } = useAuth();
+  const { gameState } = useGameState();
+  const { mode, toggleTheme } = useThemeMode();
   const navigate = useNavigate();
   const { unreadCount } = useMessages();
   const [mobileOpen, setMobileOpen] = useState(false);
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const isTablet = useMediaQuery(theme.breakpoints.down('md'));
-  const isLaptop = useMediaQuery(theme.breakpoints.down('lg'));
   const { stats } = useStats();
   const [anchorElUser, setAnchorElUser] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -159,6 +168,7 @@ const Navbar = () => {
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen);
   };
+  const location = useLocation();
 
   const handleOpenUserMenu = (event) => {
     setAnchorElUser(event.currentTarget);
@@ -198,7 +208,7 @@ const Navbar = () => {
             fontWeight: 'bold',
           }}
         >
-          STUDYSPHERE
+          NEXORA
         </Typography>
       </Box>
 
@@ -227,14 +237,16 @@ const Navbar = () => {
           </Typography>
           <List>
             {items.map((item) => (
-              <ListItem
+              <StyledListItem
                 key={item.text}
                 component={RouterLink}
                 to={item.path}
                 onClick={handleDrawerToggle}
+                button
+                aria-current={location?.pathname?.startsWith(item.path) ? 'page' : undefined}
               >
-                <GlowingIcon>{item.icon}</GlowingIcon>
-                <ListItemText 
+                <GlowingIcon sx={{ minWidth: 40 }}>{item.icon}</GlowingIcon>
+                <ListItemText
                   primary={item.text}
                   sx={{
                     '& .MuiListItemText-primary': {
@@ -243,7 +255,7 @@ const Navbar = () => {
                     },
                   }}
                 />
-              </ListItem>
+              </StyledListItem>
             ))}
           </List>
           {categoryIndex < Object.entries(allMenuItems).length - 1 && (
@@ -276,22 +288,24 @@ const Navbar = () => {
   );
 
   return (
-    <AppBar 
-      position="sticky" 
-      sx={{ 
-        background: 'linear-gradient(45deg, #0A1929 30%, #132F4C 90%)',
-        borderBottom: '2px solid rgba(76, 170, 255, 0.3)',
-        boxShadow: '0 0 20px rgba(76, 170, 255, 0.2)',
+    <AppBar
+      position="sticky"
+      sx={{
+        background: '#0a0f1d',
+        borderBottom: '1px solid rgba(255,255,255,0.04)',
+        boxShadow: '0 4px 30px rgba(2,6,23,0.6)',
       }}
     >
       <Container maxWidth="xl">
-        <Toolbar disableGutters>
+        <Toolbar disableGutters sx={{ minWidth: 0, overflow: 'hidden', gap: 1 }}>
           <IconButton
             color="inherit"
             edge="start"
             onClick={handleDrawerToggle}
-            sx={{ 
-              mr: 2,
+            aria-label="open navigation"
+            sx={{
+              mr: { xs: 1, md: 2 },
+              display: { xs: 'flex', md: 'none' },
               '&:hover': {
                 '& .MuiSvgIcon-root': {
                   filter: 'drop-shadow(0 0 4px rgba(76, 170, 255, 0.8))',
@@ -302,67 +316,76 @@ const Navbar = () => {
             <MenuIcon />
           </IconButton>
 
-          <Typography 
-            variant="h6" 
+          <Typography
+            variant="h6"
             component={RouterLink}
-            to="/"
-            sx={{ 
+            to={user ? '/dashboard' : '/'}
+            sx={{
               flexGrow: { xs: 1, md: 0 },
               mr: { xs: 0, md: 4 },
-              color: '#4CAAFF',
+              color: 'white',
               textDecoration: 'none',
-              textShadow: '0 0 10px rgba(76, 170, 255, 0.5)',
-              fontWeight: 'bold',
-              letterSpacing: '1px',
-              fontSize: { xs: '1rem', sm: '1.25rem' },
-              '&:hover': {
-                textShadow: '0 0 15px rgba(76, 170, 255, 0.8)',
-              },
+              fontWeight: '800',
+              letterSpacing: '0.6px',
+              fontSize: { xs: '1rem', sm: '1.1rem' },
+              textTransform: 'lowercase',
+              '&:hover': { opacity: 0.95 },
             }}
           >
-            STUDYSPHERE
+            nexora
           </Typography>
 
           {!isTablet && (
-            <Box sx={{ display: 'flex', gap: 1, flexGrow: 1 }}>
-              {mainMenuItems.map((item) => (
-                <NavButton
-                  key={item.text}
+            <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexGrow: 1, justifyContent: 'center' }}>
+              {navLinks.map((link) => (
+                <Button
+                  key={link.label}
                   component={RouterLink}
-                  to={item.path}
-                  startIcon={item.icon}
+                  to={link.href}
+                  sx={{ color: 'rgba(255,255,255,0.9)', textTransform: 'none', fontWeight: 600, px: 1.5 }}
                 >
-                  <Typography variant="button" noWrap>
-                    {item.text}
-                  </Typography>
-                </NavButton>
+                  {link.label}
+                </Button>
               ))}
             </Box>
           )}
 
-          <Box sx={{ 
-            display: 'flex', 
-            alignItems: 'center', 
-            gap: { xs: 1, sm: 2 },
-            ml: 'auto'
+          <Box sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: { xs: 0.5, sm: 1 },
+            ml: 'auto',
+            minWidth: 0,
+            flexShrink: 1,
           }}>
-            <RankBadge sx={{ display: { xs: 'none', sm: 'flex' } }}>
-              <EmojiEvents sx={{ fontSize: 20 }} />
-              <Typography variant="body2" sx={{ fontWeight: 'bold', whiteSpace: 'nowrap' }}>
-                {stats.rank} | Level {stats.level}
-              </Typography>
-            </RankBadge>
+            {!user ? (
+              <Box sx={{ display: { xs: 'none', sm: 'flex' }, gap: 1, ml: 2 }}>
+                <Button component={RouterLink} to="/login" variant="text" sx={{ color: 'rgba(255,255,255,0.9)', textTransform: 'none' }}>Sign In</Button>
+                <Button component={RouterLink} to="/signup" variant="outlined" sx={{ color: 'white', border: '1px solid rgba(255,255,255,0.12)', textTransform: 'none', px: 2, bgcolor: 'rgba(255,255,255,0.02)' }}>Sign Up</Button>
+              </Box>
+            ) : (
+              <>
+                <RankBadge sx={{ display: { xs: 'none', sm: 'flex' }, minWidth: 0, maxWidth: { sm: 220, md: 300 } }}>
+                  <EmojiEvents sx={{ fontSize: 20, flexShrink: 0 }} />
+                  <Typography variant="body2" sx={{ fontWeight: 'bold', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {gameState?.rank || stats.rank} | Level {gameState?.level ?? stats.level} • {gameState?.coins ?? 0} coins
+                  </Typography>
+                </RankBadge>
 
-            <NavButton
-              component={RouterLink}
-              to="/profile"
-              startIcon={<Person />}
-              sx={{ display: { xs: 'none', md: 'flex' } }}
-            >
-              <Typography variant="button" noWrap>
-                Profile
-              </Typography>
-            </NavButton>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: 2 }}>
+                  <Tooltip title={user.displayName || user.fullName || 'User'}>
+                    <Avatar
+                      component={RouterLink}
+                      to="/profile"
+                      alt={user.displayName || 'User'}
+                      src={user.photoURL}
+                      sx={{ width: 34, height: 34, border: '2px solid', borderColor: 'primary.main' }}
+                    />
+                  </Tooltip>
+                  <Button onClick={handleLogout} variant="outlined" sx={{ color: 'white', borderColor: 'rgba(255,255,255,0.16)', textTransform: 'none' }}>Sign Out</Button>
+                </Box>
+              </>
+            )}
 
             <Tooltip title={unreadCount > 0 ? `${unreadCount} unread message${unreadCount !== 1 ? 's' : ''}` : 'No new messages'}>
               <StyledBadge badgeContent={unreadCount > 0 ? unreadCount : null} color="error">
@@ -395,7 +418,8 @@ const Navbar = () => {
                     alt={user?.displayName || 'User'}
                     src={user?.photoURL}
                     sx={{
-                      border: '2px solid #4CAAFF',
+                      border: '2px solid',
+                      borderColor: 'primary.main',
                       boxShadow: '0 0 10px rgba(76, 170, 255, 0.5)',
                     }}
                   />
@@ -464,10 +488,10 @@ const Navbar = () => {
       <SettingsDrawer
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
-        themeMode={theme.palette.mode}
-        toggleTheme={theme.toggleTheme}
+        themeMode={mode}
+        toggleTheme={toggleTheme}
         user={user}
-        onProfileSave={profile => { /* Optionally handle profile save */ }}
+        onProfileSave={() => {}}
       />
     </AppBar>
   );

@@ -29,7 +29,8 @@ import {
   Select,
   MenuItem,
   InputLabel,
-  FormControl
+  FormControl,
+  Snackbar
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import LogoutIcon from '@mui/icons-material/Logout';
@@ -71,6 +72,7 @@ const AdminDashboard = () => {
   const [messageContent, setMessageContent] = useState('');
   const [isAnnouncement, setIsAnnouncement] = useState(false);
   const [sending, setSending] = useState(false);
+  const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' });
 
   useEffect(() => {
     // Check if admin is logged in
@@ -146,10 +148,18 @@ const AdminDashboard = () => {
       // Reload data
       loadDashboardData();
       
-      alert(isAnnouncement ? 'Announcement sent to all users!' : 'Message sent successfully!');
+      setSnackbar({
+        open: true,
+        message: isAnnouncement ? 'Announcement sent to all users!' : 'Message sent successfully!',
+        severity: 'success',
+      });
     } catch (error) {
       console.error('Error sending message:', error);
-      alert(error.response?.data?.message || 'Failed to send message');
+      setSnackbar({
+        open: true,
+        message: error.response?.data?.message || 'Failed to send message',
+        severity: 'error',
+      });
     } finally {
       setSending(false);
     }

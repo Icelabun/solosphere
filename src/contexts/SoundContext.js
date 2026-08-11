@@ -2,14 +2,27 @@ import React, { createContext, useState, useContext, useEffect, useCallback, use
 
 const SoundContext = createContext(null);
 
+const LEGACY_SOUND_ENABLED_KEY = 'studysphere_sound_enabled';
+const LEGACY_SOUND_VOLUME_KEY = 'studysphere_sound_volume';
+const SOUND_ENABLED_KEY = 'nexora_sound_enabled';
+const SOUND_VOLUME_KEY = 'nexora_sound_volume';
+
+const readStoredSoundSetting = (key, legacyKey, parse) => {
+  const saved = localStorage.getItem(key) ?? localStorage.getItem(legacyKey);
+  if (saved !== null && !localStorage.getItem(key) && localStorage.getItem(legacyKey)) {
+    localStorage.setItem(key, localStorage.getItem(legacyKey));
+  }
+  return saved !== null ? parse(saved) : null;
+};
+
 export const SoundProvider = ({ children }) => {
   const [soundEnabled, setSoundEnabled] = useState(() => {
-    const saved = localStorage.getItem('studysphere_sound_enabled');
-    return saved !== null ? JSON.parse(saved) : true;
+    const saved = readStoredSoundSetting(SOUND_ENABLED_KEY, LEGACY_SOUND_ENABLED_KEY, JSON.parse);
+    return saved !== null ? saved : true;
   });
   const [volume, setVolume] = useState(() => {
-    const saved = localStorage.getItem('studysphere_sound_volume');
-    return saved !== null ? parseFloat(saved) : 0.5;
+    const saved = readStoredSoundSetting(SOUND_VOLUME_KEY, LEGACY_SOUND_VOLUME_KEY, parseFloat);
+    return saved !== null ? saved : 0.5;
   });
 
   // Sound library
@@ -48,11 +61,11 @@ export const SoundProvider = ({ children }) => {
 
   // Save settings to localStorage
   useEffect(() => {
-    localStorage.setItem('studysphere_sound_enabled', JSON.stringify(soundEnabled));
+    localStorage.setItem(SOUND_ENABLED_KEY, JSON.stringify(soundEnabled));
   }, [soundEnabled]);
 
   useEffect(() => {
-    localStorage.setItem('studysphere_sound_volume', volume.toString());
+    localStorage.setItem(SOUND_VOLUME_KEY, volume.toString());
   }, [volume]);
 
   // Audio pool to reuse Audio objects and prevent exhaustion

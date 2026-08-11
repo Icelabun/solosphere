@@ -1,16 +1,20 @@
-import React, { useState, useMemo } from 'react';
+import React from 'react';
 import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { ThemeModeProvider } from './contexts/ThemeModeContext';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { StatsProvider } from './contexts/StatsContext';
 import { SocketProvider } from './contexts/SocketContext';
 import { GameStateProvider } from './contexts/GameStateContext';
 import { TimerProvider } from './contexts/TimerContext';
 import { SoundProvider } from './contexts/SoundContext';
+import { ToastProvider } from './contexts/ToastContext';
 import Navbar from './components/layout/Navbar';
+import Home from './components/pages/Home';
+import Footer from './components/layout/Footer';
 import Profile from './components/pages/Profile';
 import Dashboard from './components/pages/Dashboard';
-import AuthForm from './components/auth/AuthForm';
+import LoginPage from './components/auth/LoginPage';
+import SignupPage from './components/auth/SignupPage';
 import CharacterCreation from './components/auth/CharacterCreation';
 import Flashcards from './components/pages/Flashcards';
 import Forum from './components/pages/Forum';
@@ -18,28 +22,40 @@ import Social from './components/pages/Social';
 import AITutor from './components/pages/AITutor';
 import Analytics from './components/pages/Analytics';
 import StudyDungeon from './components/pages/StudyDungeon';
+import DungeonPlay from './components/pages/DungeonPlay';
+import LeaderboardPage from './components/pages/LeaderboardPage';
 import Quests from './components/pages/Quests';
 import Achievements from './components/pages/Achievements';
 import QuizSystem from './components/features/QuizSystem';
 import RewardsDashboard from './components/pages/RewardsDashboard';
 import AdminLogin from './components/admin/AdminLogin';
 import AdminDashboard from './components/admin/AdminDashboard';
+import ProtectedRoute from './components/layout/ProtectedRoute';
+import { LoadingState } from './components/ui';
+
+const withNavbar = (Page) => (
+  <>
+    <Navbar />
+    <Page />
+    <Footer />
+  </>
+);
 
 const App = () => {
-  const [mode, setMode] = useState('dark');
-  const theme = useMemo(() => createTheme({
-    palette: {
-      mode,
-      primary: { main: '#4CAAFF' },
-      secondary: { main: '#FF4C4C' },
-    },
-  }), [mode]);
-  const toggleTheme = () => setMode(prev => (prev === 'dark' ? 'light' : 'dark'));
-
   const router = createBrowserRouter([
     {
       path: "/auth",
-      element: <AuthForm />,
+      element: <Navigate to="/login" replace />,
+      errorElement: <ErrorPage />,
+    },
+    {
+      path: "/login",
+      element: <LoginPage />,
+      errorElement: <ErrorPage />,
+    },
+    {
+      path: "/signup",
+      element: <SignupPage />,
       errorElement: <ErrorPage />,
     },
     {
@@ -53,163 +69,102 @@ const App = () => {
     },
     {
       path: "/",
-      element: (
-        <PrivateRoute>
-          <Navbar theme={theme} toggleTheme={toggleTheme} themeMode={mode} />
-          <Profile />
-        </PrivateRoute>
-      ),
+      element: <RootWelcomeRoute />, 
       errorElement: <ErrorPage />,
     },
     {
       path: "/dashboard",
-      element: (
-        <PrivateRoute>
-          <Navbar theme={theme} toggleTheme={toggleTheme} themeMode={mode} />
-          <Dashboard />
-        </PrivateRoute>
-      ),
+      element: <ProtectedRoute>{withNavbar(Dashboard)}</ProtectedRoute>,
       errorElement: <ErrorPage />,
     },
     {
       path: "/student-dashboard",
-      element: (
-        <PrivateRoute>
-          <Navbar theme={theme} toggleTheme={toggleTheme} themeMode={mode} />
-          <Dashboard />
-        </PrivateRoute>
-      ),
+      element: <ProtectedRoute>{withNavbar(Dashboard)}</ProtectedRoute>,
       errorElement: <ErrorPage />,
     },
     {
       path: "/teacher-dashboard",
-      element: (
-        <PrivateRoute>
-          <Navbar theme={theme} toggleTheme={toggleTheme} themeMode={mode} />
-          <Dashboard />
-        </PrivateRoute>
-      ),
+      element: <ProtectedRoute>{withNavbar(Dashboard)}</ProtectedRoute>,
       errorElement: <ErrorPage />,
     },
-    // Add all navigation/menu routes as placeholders
+    {
+      path: "/dungeon",
+      element: <ProtectedRoute>{withNavbar(StudyDungeon)}</ProtectedRoute>,
+      errorElement: <ErrorPage />,
+    },
     {
       path: "/study-dungeon",
-      element: (
-        <PrivateRoute>
-          <Navbar theme={theme} toggleTheme={toggleTheme} themeMode={mode} />
-          <StudyDungeon />
-        </PrivateRoute>
-      ),
+      element: <ProtectedRoute>{withNavbar(StudyDungeon)}</ProtectedRoute>,
+      errorElement: <ErrorPage />,
+    },
+    {
+      path: "/dungeon/play",
+      element: <ProtectedRoute>{withNavbar(DungeonPlay)}</ProtectedRoute>,
+      errorElement: <ErrorPage />,
+    },
+    {
+      path: "/study-dungeon/play",
+      element: <ProtectedRoute>{withNavbar(DungeonPlay)}</ProtectedRoute>,
+      errorElement: <ErrorPage />,
+    },
+    {
+      path: "/leaderboard",
+      element: <ProtectedRoute>{withNavbar(LeaderboardPage)}</ProtectedRoute>,
       errorElement: <ErrorPage />,
     },
     {
       path: "/ai-tutor",
-      element: (
-        <PrivateRoute>
-          <Navbar theme={theme} toggleTheme={toggleTheme} themeMode={mode} />
-          <AITutor />
-        </PrivateRoute>
-      ),
+      element: <ProtectedRoute>{withNavbar(AITutor)}</ProtectedRoute>,
       errorElement: <ErrorPage />,
     },
     {
       path: "/analytics",
-      element: (
-        <PrivateRoute>
-          <Navbar theme={theme} toggleTheme={toggleTheme} themeMode={mode} />
-          <Analytics />
-        </PrivateRoute>
-      ),
+      element: <ProtectedRoute>{withNavbar(Analytics)}</ProtectedRoute>,
       errorElement: <ErrorPage />,
     },
     {
       path: "/profile",
-      element: (
-        <PrivateRoute>
-          <Navbar theme={theme} toggleTheme={toggleTheme} themeMode={mode} />
-          <Profile />
-        </PrivateRoute>
-      ),
+      element: <ProtectedRoute>{withNavbar(Profile)}</ProtectedRoute>,
       errorElement: <ErrorPage />,
     },
     {
       path: "/study-materials",
-      element: (
-        <PrivateRoute>
-          <Navbar theme={theme} toggleTheme={toggleTheme} themeMode={mode} />
-          <Dashboard />
-        </PrivateRoute>
-      ),
+      element: <ProtectedRoute>{withNavbar(Dashboard)}</ProtectedRoute>,
       errorElement: <ErrorPage />,
     },
     {
       path: "/flashcards",
-      element: (
-        <PrivateRoute>
-          <Navbar theme={theme} toggleTheme={toggleTheme} themeMode={mode} />
-          <Flashcards />
-        </PrivateRoute>
-      ),
+      element: <ProtectedRoute>{withNavbar(Flashcards)}</ProtectedRoute>,
       errorElement: <ErrorPage />,
     },
     {
       path: "/forum",
-      element: (
-        <PrivateRoute>
-          <Navbar theme={theme} toggleTheme={toggleTheme} themeMode={mode} />
-          <Forum />
-        </PrivateRoute>
-      ),
+      element: <ProtectedRoute>{withNavbar(Forum)}</ProtectedRoute>,
       errorElement: <ErrorPage />,
     },
     {
       path: "/social",
-      element: (
-        <PrivateRoute>
-          <Navbar theme={theme} toggleTheme={toggleTheme} themeMode={mode} />
-          <Social />
-        </PrivateRoute>
-      ),
+      element: <ProtectedRoute>{withNavbar(Social)}</ProtectedRoute>,
       errorElement: <ErrorPage />,
     },
     {
       path: "/quests",
-      element: (
-        <PrivateRoute>
-          <Navbar theme={theme} toggleTheme={toggleTheme} themeMode={mode} />
-          <Quests />
-        </PrivateRoute>
-      ),
+      element: <ProtectedRoute>{withNavbar(Quests)}</ProtectedRoute>,
       errorElement: <ErrorPage />,
     },
     {
       path: "/achievements",
-      element: (
-        <PrivateRoute>
-          <Navbar theme={theme} toggleTheme={toggleTheme} themeMode={mode} />
-          <Achievements />
-        </PrivateRoute>
-      ),
+      element: <ProtectedRoute>{withNavbar(Achievements)}</ProtectedRoute>,
       errorElement: <ErrorPage />,
     },
     {
       path: "/quiz",
-      element: (
-        <PrivateRoute>
-          <Navbar theme={theme} toggleTheme={toggleTheme} themeMode={mode} />
-          <QuizSystem />
-        </PrivateRoute>
-      ),
+      element: <ProtectedRoute>{withNavbar(QuizSystem)}</ProtectedRoute>,
       errorElement: <ErrorPage />,
     },
     {
       path: "/rewards",
-      element: (
-        <PrivateRoute>
-          <Navbar theme={theme} toggleTheme={toggleTheme} themeMode={mode} />
-          <RewardsDashboard />
-        </PrivateRoute>
-      ),
+      element: <ProtectedRoute>{withNavbar(RewardsDashboard)}</ProtectedRoute>,
       errorElement: <ErrorPage />,
     },
     {
@@ -222,7 +177,6 @@ const App = () => {
       element: <AdminDashboard />,
       errorElement: <ErrorPage />,
     },
-    // Catch-all route for 404s
     {
       path: '*',
       element: <ErrorPage />,
@@ -235,211 +189,48 @@ const App = () => {
   });
 
   return (
-    <ThemeProvider theme={theme}>
-<<<<<<< HEAD
+    <ThemeModeProvider>
       <SoundProvider>
-        <AuthProvider>
-          <GameStateProvider>
-            <StatsProvider>
-              <TimerProvider>
-                <SocketProvider>
-                  <RouterProvider router={router} />
-                </SocketProvider>
-              </TimerProvider>
-            </StatsProvider>
-          </GameStateProvider>
-        </AuthProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <GameStateProvider>
+              <StatsProvider>
+                <TimerProvider>
+                  <SocketProvider>
+                    <RouterProvider router={router} />
+                  </SocketProvider>
+                </TimerProvider>
+              </StatsProvider>
+            </GameStateProvider>
+          </AuthProvider>
+        </ToastProvider>
       </SoundProvider>
-=======
-      <CssBaseline />
-      <AuthProvider>
-        <StatsProvider>
-          <Router>
-            <div className="App" style={{ backgroundColor: theme.palette.background.default, minHeight: '100vh' }}>
-              <Routes>
-                <Route path="/auth" element={<AuthForm />} />
-                <Route
-                  path="/character-creation"
-                  element={
-                    <CharacterCreationRoute>
-                      <CharacterCreation />
-                    </CharacterCreationRoute>
-                  }
-                />
-                <Route
-                  path="/"
-                  element={
-                    <PrivateRoute>
-                      <>
-                        <Navbar />
-                        <Profile />
-                      </>
-                    </PrivateRoute>
-                  }
-                />
-                <Route
-                  path="/dashboard"
-                  element={
-                    <PrivateRoute>
-                      <>
-                        <Navbar />
-                        <Dashboard />
-                      </>
-                    </PrivateRoute>
-                  }
-                />
-                <Route
-                  path="/study-dungeon"
-                  element={
-                    <PrivateRoute>
-                      <>
-                        <Navbar />
-                        <StudyDungeon />
-                      </>
-                    </PrivateRoute>
-                  }
-                />
-                <Route
-                  path="/study-materials"
-                  element={
-                    <PrivateRoute>
-                      <>
-                        <Navbar />
-                        <StudyMaterials />
-                      </>
-                    </PrivateRoute>
-                  }
-                />
-                <Route
-                  path="/flashcards"
-                  element={
-                    <PrivateRoute>
-                      <>
-                        <Navbar />
-                        <Flashcards />
-                      </>
-                    </PrivateRoute>
-                  }
-                />
-                <Route
-                  path="/forum"
-                  element={
-                    <PrivateRoute>
-                      <>
-                        <Navbar />
-                        <Forum />
-                      </>
-                    </PrivateRoute>
-                  }
-                />
-                <Route
-                  path="/social"
-                  element={
-                    <PrivateRoute>
-                      <>
-                        <Navbar />
-                        <Social />
-                      </>
-                    </PrivateRoute>
-                  }
-                />
-                <Route
-                  path="/ai-tutor"
-                  element={
-                    <PrivateRoute>
-                      <>
-                        <Navbar />
-                        <AiTutor />
-                      </>
-                    </PrivateRoute>
-                  }
-                />
-                <Route
-                  path="/analytics"
-                  element={
-                    <PrivateRoute>
-                      <>
-                        <Navbar />
-                        <Analytics />
-                      </>
-                    </PrivateRoute>
-                  }
-                />
-                <Route
-                  path="/rank-assessment"
-                  element={
-                    <PrivateRoute>
-                      <>
-                        <Navbar />
-                        <RankAssessment />
-                      </>
-                    </PrivateRoute>
-                  }
-                />
-                <Route
-                  path="/quests"
-                  element={
-                    <PrivateRoute>
-                      <>
-                        <Navbar />
-                        <PlaceholderComponent title="Quests" />
-                      </>
-                    </PrivateRoute>
-                  }
-                />
-                <Route
-                  path="/achievements"
-                  element={
-                    <PrivateRoute>
-                      <>
-                        <Navbar />
-                        <Achievements />
-                      </>
-                    </PrivateRoute>
-                  }
-                />
-                <Route
-                  path="/profile"
-                  element={
-                    <PrivateRoute>
-                      <>
-                        <Navbar />
-                        <Profile />
-                      </>
-                    </PrivateRoute>
-                  }
-                />
-              </Routes>
-            </div>
-          </Router>
-        </StatsProvider>
-      </AuthProvider>
->>>>>>> b6e53f87778affd0e9d2789932b0258f678d9ac7
-    </ThemeProvider>
+    </ThemeModeProvider>
   );
 };
 
-// PrivateRoute: Protects routes for authenticated users
-const PrivateRoute = ({ children }) => {
-  const { user, loading, isNewUser } = useAuth();
 
-  if (loading) return <div>Loading...</div>;
-  if (!user) return <Navigate to="/auth" />;
-  if (isNewUser) return <Navigate to="/character-creation" />;
-  return children;
+const RootWelcomeRoute = () => {
+  const { user, loading } = useAuth();
+  const lastPath = localStorage.getItem('nexora-last-path');
+  const resumePath = lastPath && !['/', '/login', '/signup', '/auth', '/character-creation'].includes(lastPath) ? lastPath : null;
+
+  if (loading) return <LoadingState message="Restoring your session..." minHeight="100vh" />;
+  if (user) {
+    return <Navigate to={resumePath || '/dashboard'} replace />;
+  }
+  return withNavbar(Home);
 };
 
-// CharacterCreationRoute: Redirects new users to character creation
 const CharacterCreationRoute = ({ children }) => {
   const { user, loading, isNewUser } = useAuth();
 
-  if (loading) return <div>Loading...</div>;
-  if (!user) return <Navigate to="/auth" />;
-  if (!isNewUser) return <Navigate to="/" />;
+  if (loading) return <LoadingState message="Loading your session..." minHeight="100vh" />;
+  if (!user) return <Navigate to="/login" replace />;
+  if (!isNewUser) return <Navigate to="/" replace />;
   return children;
 };
 
-// Add a simple custom error page
 const ErrorPage = () => (
   <div style={{ textAlign: 'center', marginTop: '10vh' }}>
     <h1>404 - Page Not Found</h1>

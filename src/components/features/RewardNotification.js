@@ -43,16 +43,20 @@ const RewardNotification = ({ rewards, onClose, duration = 5000 }) => {
           style={{
             position: 'fixed',
             top: 80,
-            right: 20,
+            right: typeof window !== 'undefined' && window.innerWidth < 600 ? 8 : 20,
+            left: typeof window !== 'undefined' && window.innerWidth < 600 ? 8 : 'auto',
             zIndex: 9999,
-            maxWidth: 400,
+            maxWidth: typeof window !== 'undefined' && window.innerWidth < 600 ? 'calc(100vw - 16px)' : 400,
           }}
         >
           <Paper
             elevation={10}
             sx={{
               p: 3,
-              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+              background: (theme) =>
+                theme.palette.mode === 'dark'
+                  ? 'linear-gradient(135deg, #132F4C 0%, #4CAAFF 100%)'
+                  : 'linear-gradient(135deg, #4CAAFF 0%, #1565c0 100%)',
               color: 'white',
               position: 'relative',
               boxShadow: '0 8px 32px rgba(0,0,0,0.3)',

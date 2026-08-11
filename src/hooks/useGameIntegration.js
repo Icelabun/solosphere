@@ -3,6 +3,7 @@ import { useGameState } from '../contexts/GameStateContext';
 import { useSound } from '../contexts/SoundContext';
 import { calculateRewards } from '../utils/rewardCalculator';
 import axiosInstance from '../utils/axiosInstance';
+import { useAuth } from '../contexts/AuthContext';
 
 /**
  * Hook to integrate all game systems together
@@ -20,6 +21,7 @@ export const useGameIntegration = () => {
   } = useGameState();
 
   const { playSound } = useSound();
+  const { user } = useAuth();
 
   /**
    * Complete a study session and calculate rewards
@@ -81,6 +83,7 @@ export const useGameIntegration = () => {
     // Sync with backend
     try {
       await axiosInstance.post('/api/session/session-complete', {
+        userId: user?.id || user?._id,
         dungeonName: activityType,
         difficulty,
         duration,
@@ -163,6 +166,7 @@ export const useGameIntegration = () => {
     // Sync with backend
     try {
       await axiosInstance.post('/api/quiz/complete', {
+        userId: user?.id || user?._id,
         score,
         totalQuestions,
         accuracy: (score / totalQuestions) * 100,

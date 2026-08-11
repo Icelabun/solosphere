@@ -102,7 +102,7 @@ const CharacterCreation = () => {
         <Box sx={{ textAlign: 'center' }}>
           <GlowingAvatar>{user?.username?.[0]?.toUpperCase()}</GlowingAvatar>
           <Typography variant="h6" sx={{ mt: 3, color: 'text.secondary' }}>
-            Welcome to the world of StudySphere the no1 study hub you can find
+            Welcome to the world of NEXORA the no1 study hub you can find
           </Typography>
           <Typography variant="body1" sx={{ mt: 2, color: 'text.secondary' }}>
             Before you begin your journey, let's determine your initial attributes.

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Container, Typography, Box, Button, List, ListItem, ListItemText } from '@mui/material';
+import { Typography, Button, List, ListItem, ListItemText, ListItemSecondaryAction, Box } from '@mui/material';
+import { PageContainer, PageHeader } from '../ui';
 
 const Quests = () => {
   const [quests, setQuests] = useState([
@@ -12,19 +13,39 @@ const Quests = () => {
   };
 
   return (
-    <Container maxWidth="sm" sx={{ mt: 4 }}>
-      <Typography variant="h4" gutterBottom>Daily Quests</Typography>
+    <PageContainer maxWidth="sm">
+      <PageHeader title="Daily Quests" />
       <List>
         {quests.map((quest, idx) => (
-          <ListItem key={idx} divider>
-            <ListItemText primary={quest.text} sx={{ textDecoration: quest.done ? 'line-through' : 'none' }} />
-            {!quest.done && <Button variant="contained" onClick={() => handleComplete(idx)}>Complete</Button>}
-            {quest.done && <Typography color="success.main">Completed</Typography>}
+          <ListItem
+            key={idx}
+            divider
+            sx={{
+              flexDirection: { xs: 'column', sm: 'row' },
+              alignItems: { xs: 'flex-start', sm: 'center' },
+              gap: 1,
+              py: 2,
+            }}
+          >
+            <ListItemText
+              primary={quest.text}
+              sx={{ textDecoration: quest.done ? 'line-through' : 'none', minWidth: 0, flex: 1 }}
+            />
+            <ListItemSecondaryAction sx={{ position: { xs: 'static', sm: 'absolute' }, mt: { xs: 1, sm: 0 } }}>
+              {!quest.done && (
+                <Button variant="contained" size="small" onClick={() => handleComplete(idx)}>
+                  Complete
+                </Button>
+              )}
+              {quest.done && (
+                <Typography color="success.main" component="span">Completed</Typography>
+              )}
+            </ListItemSecondaryAction>
           </ListItem>
         ))}
       </List>
-    </Container>
+    </PageContainer>
   );
 };
 
-export default Quests; 
+export default Quests;

@@ -2,7 +2,7 @@
 
 ## 🔐 Admin Login Credentials
 
-- **Email**: `admin@studysphere.com`
+- **Email**: `admin@nexora.com`
 - **Password**: `Admin2025!`
 - **URL**: `http://localhost:3000/admin`
 
@@ -10,7 +10,7 @@
 
 ### 1. Start Backend
 ```bash
-cd StudySphere-backend
+cd NEXORA-backend
 npm run dev
 ```
 
@@ -18,14 +18,14 @@ The backend will automatically create the default admin account on first MongoDB
 
 ### 2. Start Frontend
 ```bash
-cd StudySphere
+cd NEXORA
 npm start
 ```
 
 ### 3. Access Admin Dashboard
 1. Navigate to: `http://localhost:3000/admin`
 2. Enter credentials:
-   - Email: `admin@studysphere.com`
+   - Email: `admin@nexora.com`
    - Password: `Admin2025!`
 3. Click "Login to Dashboard"
 
@@ -75,7 +75,7 @@ npm start
 
 ### Authentication
 - Email and password authentication
-- Default admin: `admin@studysphere.com` / `Admin2025!`
+- Default admin: `admin@nexora.com` / `Admin2025!`
 - Secure password hashing with bcrypt
 - Admin tokens stored separately from user tokens
 - JWT-based authentication with 24-hour expiration
@@ -172,7 +172,7 @@ npm start
 - Check backend is running
 - Verify MongoDB connection
 - Check admin account was created (check console logs)
-- Verify credentials: `admin@studysphere.com` / `Admin2025!`
+- Verify credentials: `admin@nexora.com` / `Admin2025!`
 - Try restarting backend to recreate admin account if needed
 
 ### No Users Showing
@@ -193,7 +193,7 @@ npm start
 
 ## 📝 Notes
 
-- Default admin account: `admin@studysphere.com` / `Admin2025!`
+- Default admin account: `admin@nexora.com` / `Admin2025!`
 - Admin account is created automatically on backend startup
 - Admin tokens are separate from user tokens
 - Messages are stored in MongoDB and persist

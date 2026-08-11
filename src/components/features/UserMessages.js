@@ -151,7 +151,7 @@ const UserMessages = () => {
             <DialogContent>
               <Box sx={{ mb: 2 }}>
                 <Typography variant="body2" color="text.secondary">
-                  From: {selectedMessage.from?.name || 'Administrator'} ({selectedMessage.from?.email || 'admin@studysphere.com'})
+                  From: {selectedMessage.from?.name || 'Administrator'} ({selectedMessage.from?.email || 'admin@nexora.com'})
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
                   Date: {new Date(selectedMessage.createdAt).toLocaleString()}

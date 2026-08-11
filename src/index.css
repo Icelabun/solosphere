@@ -2,49 +2,97 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --nexora-primary: #4caaff;
+}
+
+html,
 body {
   margin: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
   min-height: 100vh;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
     'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: linear-gradient(135deg, #0a192f 0%, #132f4c 60%, #1a237e 100%);
-  color: #e3f2fd;
   position: relative;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
-body::before {
+body[data-theme='dark'] {
+  background: linear-gradient(135deg, #0a192f 0%, #132f4c 60%, #1a237e 100%);
+  color: #e3f2fd;
+}
+
+body[data-theme='light'] {
+  background: linear-gradient(135deg, #f5f8fc 0%, #e8f0f8 60%, #dce8f5 100%);
+  color: #0a192f;
+}
+
+body[data-theme='dark']::before {
   content: '';
   position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: -1;
-  background: radial-gradient(circle at 60% 40%, rgba(76,170,255,0.12) 0%, transparent 70%),
-              radial-gradient(circle at 20% 80%, rgba(76,170,255,0.08) 0%, transparent 80%);
+  background: radial-gradient(circle at 60% 40%, rgba(76, 170, 255, 0.12) 0%, transparent 70%),
+    radial-gradient(circle at 20% 80%, rgba(76, 170, 255, 0.08) 0%, transparent 80%);
   pointer-events: none;
 }
 
-h1, h2, h3, h4, h5, h6 {
+body[data-theme='light']::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  background: radial-gradient(circle at 60% 40%, rgba(76, 170, 255, 0.08) 0%, transparent 70%),
+    radial-gradient(circle at 20% 80%, rgba(76, 170, 255, 0.05) 0%, transparent 80%);
+  pointer-events: none;
+}
+
+body[data-theme='dark'] h1,
+body[data-theme='dark'] h2,
+body[data-theme='dark'] h3,
+body[data-theme='dark'] h4,
+body[data-theme='dark'] h5,
+body[data-theme='dark'] h6 {
   color: #90caf9;
-  text-shadow: 0 2px 8px rgba(76,170,255,0.15);
+  text-shadow: 0 2px 8px rgba(76, 170, 255, 0.15);
 }
 
-.card, .MuiPaper-root, .MuiCard-root {
-  background: rgba(19, 47, 76, 0.95) !important;
-  color: #e3f2fd !important;
-  box-shadow: 0 4px 32px 0 rgba(76,170,255,0.10);
-}
-
-.MuiTypography-root {
-  color: #e3f2fd;
+body[data-theme='light'] h1,
+body[data-theme='light'] h2,
+body[data-theme='light'] h3,
+body[data-theme='light'] h4,
+body[data-theme='light'] h5,
+body[data-theme='light'] h6 {
+  color: #1565c0;
 }
 
 ::-webkit-scrollbar {
   width: 8px;
+  background: transparent;
+}
+
+body[data-theme='dark'] ::-webkit-scrollbar {
   background: #132f4c;
 }
+
+body[data-theme='light'] ::-webkit-scrollbar {
+  background: #e8f0f8;
+}
+
 ::-webkit-scrollbar-thumb {
-  background: #4caaff;
+  background: var(--nexora-primary);
   border-radius: 4px;
 }

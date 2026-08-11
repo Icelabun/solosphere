@@ -379,6 +379,7 @@ const QuizSystem = () => {
       // Save to backend with full session data
       try {
         await axiosInstance.post('/api/quiz/session', {
+          userId: user?.id || user?._id,
           topic,
           difficulty,
           questions: questionsAnswered,

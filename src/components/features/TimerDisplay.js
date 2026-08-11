@@ -126,7 +126,7 @@ const TimerDisplay = ({ timerId, showControls = true, size = 'medium' }) => {
       </Box>
 
       {showControls && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1, flexWrap: 'wrap' }}>
           {!isActive && !timer.isPaused && (
             <Button
               variant="contained"

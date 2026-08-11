@@ -1,8 +1,8 @@
-# StudySphere Interactive Features Guide
+# NEXORA Interactive Features Guide
 
 ## Overview
 
-StudySphere has been enhanced with advanced interactive features to create a more dynamic and engaging user experience. All systems are fully integrated and work seamlessly together.
+NEXORA has been enhanced with advanced interactive features to create a more dynamic and engaging user experience. All systems are fully integrated and work seamlessly together.
 
 ## ✅ Implemented Features
 
@@ -213,7 +213,7 @@ const rewards = await completeSession({
 ## 📁 File Structure
 
 ```
-StudySphere/
+NEXORA/
 ├── src/
 │   ├── contexts/
 │   │   ├── GameStateContext.js      # Centralized game state
@@ -234,7 +234,7 @@ StudySphere/
 │   └── utils/
 │       └── rewardCalculator.js      # Reward calculations
 │
-StudySphere-backend/
+NEXORA-backend/
 └── routes/
     └── progress.js                  # Progress API endpoints
 ```

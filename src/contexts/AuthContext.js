@@ -1,9 +1,24 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
-import axiosInstance from '../utils/axiosInstance';
 
 const AuthContext = createContext();
 
 export const useAuth = () => useContext(AuthContext);
+
+const MOCK_USER = {
+  id: 'user-1',
+  fullName: 'Nexora Learner',
+  email: 'student@nexora.com',
+  rank: 'Novice',
+  level: 4,
+  totalXP: 620,
+  coins: 390,
+  inventory: {
+    dungeonKeys: 2,
+    streakFreeze: 1,
+    healingPotion: 1,
+  },
+  photoURL: '',
+};
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -11,59 +26,76 @@ export const AuthProvider = ({ children }) => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    // Check for existing token and user data
-    const token = localStorage.getItem('token');
-    const userData = localStorage.getItem('user');
-    
-    if (token && userData) {
-      setUser(JSON.parse(userData));
-      axiosInstance.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+    const storedUser = localStorage.getItem('nexora-user');
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
     }
-    
     setLoading(false);
   }, []);
 
-  const login = async (token, userData) => {
-    try {
-      localStorage.setItem('token', token);
-      localStorage.setItem('user', JSON.stringify(userData));
-      axiosInstance.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-      setUser(userData);
-      return userData;
-    } catch (error) {
-      setError(error.message);
-      throw error;
+  const login = async ({ email, password, remember = true }) => {
+    if (!email || !password) {
+      throw new Error('Email and password are required.');
     }
+    if (password.length < 6) {
+      throw new Error('Password must be at least 6 characters.');
+    }
+
+    const sessionUser = {
+      ...MOCK_USER,
+      email,
+      displayName: MOCK_USER.fullName,
+      role: 'student',
+    };
+
+    setUser(sessionUser);
+    if (remember) {
+      localStorage.setItem('nexora-user', JSON.stringify(sessionUser));
+    }
+    return sessionUser;
+  };
+
+  const signup = async ({ fullName, email, password }) => {
+    if (!fullName || !email || !password) {
+      throw new Error('All fields are required.');
+    }
+    if (password.length < 6) {
+      throw new Error('Password must be at least 6 characters.');
+    }
+
+    const sessionUser = {
+      id: 'new-user',
+      fullName,
+      displayName: fullName,
+      email,
+      rank: 'Apprentice',
+      level: 1,
+      totalXP: 0,
+      coins: 100,
+      inventory: {
+        dungeonKeys: 1,
+        streakFreeze: 0,
+        healingPotion: 1,
+      },
+      photoURL: '',
+      role: 'student',
+    };
+
+    setUser(sessionUser);
+    localStorage.setItem('nexora-user', JSON.stringify(sessionUser));
+    return sessionUser;
   };
 
   const logout = async () => {
-    try {
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      delete axiosInstance.defaults.headers.common['Authorization'];
-      setUser(null);
-    } catch (error) {
-      setError(error.message);
-      throw error;
-    }
+    localStorage.removeItem('nexora-user');
+    setUser(null);
   };
 
   const updateUser = async (updatedData) => {
-    try {
-      const response = await axiosInstance.put('/api/auth/profile', updatedData);
-      const updatedUser = response.data.user;
-      localStorage.setItem('user', JSON.stringify(updatedUser));
-      setUser(updatedUser);
-      return updatedUser;
-    } catch (error) {
-      setError(error.message);
-      throw error;
-    }
-  };
-
-  const getDashboardPath = () => {
-    if (!user) return '/auth';
-    return user.userType === 'student' ? '/student-dashboard' : '/teacher-dashboard';
+    const updatedUser = { ...user, ...updatedData };
+    setUser(updatedUser);
+    localStorage.setItem('nexora-user', JSON.stringify(updatedUser));
+    return updatedUser;
   };
 
   const value = {
@@ -71,12 +103,10 @@ export const AuthProvider = ({ children }) => {
     loading,
     error,
     login,
+    signup,
     logout,
     updateUser,
-    getDashboardPath,
     isAuthenticated: !!user,
-    isStudent: user?.userType === 'student',
-    isTeacher: user?.userType === 'teacher'
   };
 
   return (

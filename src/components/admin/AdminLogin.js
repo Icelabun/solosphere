@@ -80,7 +80,7 @@ const AdminLogin = () => {
             Admin Login
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            StudySphere Administration Panel
+            NEXORA Administration Panel
           </Typography>
         </Box>
 
