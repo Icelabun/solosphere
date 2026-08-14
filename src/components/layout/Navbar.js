@@ -21,6 +21,8 @@ import {
   Avatar,
   Tooltip,
   MenuItem,
+  Paper,
+  InputBase,
 } from '@mui/material';
 import {
   Menu as MenuIcon,
@@ -39,6 +41,13 @@ import {
   Notifications,
   ExitToApp as LogoutIcon,
   Settings as SettingsIcon,
+  Search,
+  ExpandMore,
+  LocalFireDepartment,
+  Star,
+  WbSunny,
+  DarkMode,
+  MenuBook,
 } from '@mui/icons-material';
 
 import { useStats } from '../../contexts/StatsContext';
@@ -139,11 +148,14 @@ const navLinks = [
 ];
 
 const allMenuItems = [
-  { text: 'Profile', icon: <Person />, path: '/profile', category: 'Profile' },
-  { text: 'Dashboard', icon: <Dashboard />, path: '/dashboard', category: 'Profile' },
-  { text: 'Tasks', icon: <School />, path: '/study-dungeon', category: 'Productivity' },
-  { text: 'Resources', icon: <Book />, path: '/study-materials', category: 'Productivity' },
-  { text: 'Flashcards', icon: <LocalLibrary />, path: '/flashcards', category: 'Productivity' },
+  { text: 'Dashboard', icon: <Dashboard />, path: '/dashboard', category: 'Navigation' },
+  { text: 'Study Dungeon', icon: <School />, path: '/dungeon', category: 'Navigation' },
+  { text: 'Subjects & Curriculum', icon: <Book />, path: '/subjects', category: 'Navigation' },
+  { text: 'Leaderboard & Ranks', icon: <EmojiEvents />, path: '/leaderboard', category: 'Navigation' },
+  { text: 'Reward Shop & Inventory', icon: <Assignment />, path: '/shop', category: 'Navigation' },
+  { text: 'User Profile & Settings', icon: <Person />, path: '/settings', category: 'Navigation' },
+  { text: 'Resources', icon: <LocalLibrary />, path: '/study-materials', category: 'Productivity' },
+  { text: 'Flashcards', icon: <Book />, path: '/flashcards', category: 'Productivity' },
   { text: 'Community', icon: <Forum />, path: '/forum', category: 'Social' },
   { text: 'Friends', icon: <Group />, path: '/social', category: 'Social' },
   { text: 'AI Assistant', icon: <SmartToy />, path: '/ai-tutor', category: 'Tools' },
@@ -163,6 +175,7 @@ const Navbar = () => {
   const isTablet = useMediaQuery(theme.breakpoints.down('md'));
   const { stats } = useStats();
   const [anchorElUser, setAnchorElUser] = useState(null);
+  const [courseMenuAnchor, setCourseMenuAnchor] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const handleDrawerToggle = () => {
@@ -176,6 +189,14 @@ const Navbar = () => {
 
   const handleCloseUserMenu = () => {
     setAnchorElUser(null);
+  };
+
+  const handleCourseMenuOpen = (event) => {
+    setCourseMenuAnchor(event.currentTarget);
+  };
+
+  const handleCourseMenuClose = () => {
+    setCourseMenuAnchor(null);
   };
 
   const handleLogout = async () => {
@@ -291,177 +312,230 @@ const Navbar = () => {
     <AppBar
       position="sticky"
       sx={{
-        background: '#0a0f1d',
-        borderBottom: '1px solid rgba(255,255,255,0.04)',
-        boxShadow: '0 4px 30px rgba(2,6,23,0.6)',
+        background: mode === 'dark' ? 'rgba(15, 23, 42, 0.9)' : 'rgba(255, 255, 255, 0.9)',
+        backdropFilter: 'blur(12px)',
+        borderBottom: '1px solid var(--border-color)',
+        boxShadow: '0 10px 30px rgba(15, 23, 42, 0.08)',
+        color: 'var(--text-primary)',
       }}
     >
       <Container maxWidth="xl">
-        <Toolbar disableGutters sx={{ minWidth: 0, overflow: 'hidden', gap: 1 }}>
+        <Toolbar disableGutters sx={{ minHeight: 76, gap: 2, px: { xs: 1, md: 0 } }}>
           <IconButton
-            color="inherit"
             edge="start"
             onClick={handleDrawerToggle}
             aria-label="open navigation"
-            sx={{
-              mr: { xs: 1, md: 2 },
-              display: { xs: 'flex', md: 'none' },
-              '&:hover': {
-                '& .MuiSvgIcon-root': {
-                  filter: 'drop-shadow(0 0 4px rgba(76, 170, 255, 0.8))',
-                },
-              },
-            }}
+            sx={{ display: { xs: 'flex', md: 'none' }, color: 'var(--text-primary)' }}
           >
             <MenuIcon />
           </IconButton>
 
-          <Typography
-            variant="h6"
-            component={RouterLink}
-            to={user ? '/dashboard' : '/'}
-            sx={{
-              flexGrow: { xs: 1, md: 0 },
-              mr: { xs: 0, md: 4 },
-              color: 'white',
-              textDecoration: 'none',
-              fontWeight: '800',
-              letterSpacing: '0.6px',
-              fontSize: { xs: '1rem', sm: '1.1rem' },
-              textTransform: 'lowercase',
-              '&:hover': { opacity: 0.95 },
-            }}
-          >
-            nexora
-          </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0, flexShrink: 0 }}>
+            <Box
+              component={RouterLink}
+              to={user ? '/dashboard' : '/'}
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+                textDecoration: 'none',
+                color: 'var(--text-primary)',
+                fontWeight: 900,
+              }}
+            >
+              <Box
+                sx={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 2,
+                  display: 'grid',
+                  placeItems: 'center',
+                  background: 'linear-gradient(135deg, #14BF96, #1865F2)',
+                  color: '#fff',
+                  boxShadow: '0 8px 16px rgba(20, 191, 150, 0.25)',
+                }}
+              >
+                <MenuBook fontSize="small" />
+              </Box>
+              <Typography variant="h6" sx={{ fontWeight: 900, letterSpacing: '0.08em' }}>
+                NEXORA
+              </Typography>
+            </Box>
+          </Box>
 
           {!isTablet && (
-            <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexGrow: 1, justifyContent: 'center' }}>
-              {navLinks.map((link) => (
-                <Button
-                  key={link.label}
-                  component={RouterLink}
-                  to={link.href}
-                  sx={{ color: 'rgba(255,255,255,0.9)', textTransform: 'none', fontWeight: 600, px: 1.5 }}
-                >
-                  {link.label}
-                </Button>
-              ))}
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexGrow: 1, minWidth: 0 }}>
+              <Button
+                onClick={handleCourseMenuOpen}
+                variant="contained"
+                startIcon={<School />}
+                endIcon={<ExpandMore />}
+                sx={{
+                  background: 'linear-gradient(135deg, #14BF96 0%, #1865F2 100%)',
+                  borderRadius: 2,
+                  px: 1.75,
+                  py: 0.9,
+                  textTransform: 'none',
+                  fontWeight: 700,
+                  boxShadow: 'none',
+                }}
+              >
+                Explore Courses
+              </Button>
+              <Menu
+                anchorEl={courseMenuAnchor}
+                open={Boolean(courseMenuAnchor)}
+                onClose={handleCourseMenuClose}
+                PaperProps={{ sx: { mt: 1, minWidth: 260, borderRadius: 2 } }}
+              >
+                <MenuItem disabled sx={{ opacity: 1, fontWeight: 800 }}>Natural Science Stream</MenuItem>
+                {['Mathematics', 'Physics', 'Chemistry', 'Biology', 'IT'].map((course) => (
+                  <MenuItem key={course} onClick={handleCourseMenuClose}>
+                    {course}
+                  </MenuItem>
+                ))}
+                <Divider />
+                <MenuItem disabled sx={{ opacity: 1, fontWeight: 800 }}>Social Science Stream</MenuItem>
+                {['History', 'Geography', 'Economics', 'Civics', 'English'].map((course) => (
+                  <MenuItem key={course} onClick={handleCourseMenuClose}>
+                    {course}
+                  </MenuItem>
+                ))}
+              </Menu>
+
+              <Paper
+                elevation={0}
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1,
+                  flex: 1,
+                  maxWidth: 420,
+                  px: 1.5,
+                  py: 0.5,
+                  borderRadius: 2,
+                  border: '1px solid var(--border-color)',
+                  background: mode === 'dark' ? 'rgba(30, 41, 59, 0.7)' : 'rgba(247, 249, 250, 0.9)',
+                }}
+              >
+                <Search sx={{ color: 'var(--text-secondary)', fontSize: 18 }} />
+                <InputBase
+                  placeholder="Search topics…"
+                  fullWidth
+                  sx={{ color: 'var(--text-primary)', fontSize: 14 }}
+                />
+              </Paper>
             </Box>
           )}
 
-          <Box sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: { xs: 0.5, sm: 1 },
-            ml: 'auto',
-            minWidth: 0,
-            flexShrink: 1,
-          }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, ml: 'auto', minWidth: 0 }}>
+            {user ? (
+              <>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    display: { xs: 'none', sm: 'flex' },
+                    alignItems: 'center',
+                    gap: 0.75,
+                    px: 1.25,
+                    py: 0.6,
+                    borderRadius: 999,
+                    background: 'rgba(255, 184, 0, 0.12)',
+                    border: '1px solid rgba(255, 184, 0, 0.2)',
+                    color: '#FFB800',
+                  }}
+                >
+                  <LocalFireDepartment fontSize="small" />
+                  <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                    {gameState?.dailyStreak ?? stats.dailyStreak ?? 5} Days
+                  </Typography>
+                </Paper>
+
+                <Paper
+                  elevation={0}
+                  sx={{
+                    display: { xs: 'none', sm: 'flex' },
+                    alignItems: 'center',
+                    gap: 0.75,
+                    px: 1.25,
+                    py: 0.6,
+                    borderRadius: 999,
+                    background: 'rgba(20, 191, 150, 0.12)',
+                    border: '1px solid rgba(20, 191, 150, 0.2)',
+                    color: '#14BF96',
+                  }}
+                >
+                  <Star fontSize="small" />
+                  <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                    {gameState?.totalXP ?? stats.totalXP ?? 1250} XP
+                  </Typography>
+                </Paper>
+              </>
+            ) : null}
+
+            <Tooltip title={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+              <IconButton
+                onClick={toggleTheme}
+                aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                sx={{
+                  color: 'var(--text-primary)',
+                  border: '1px solid var(--border-color)',
+                  borderRadius: 2,
+                }}
+              >
+                {mode === 'dark' ? <WbSunny /> : <DarkMode />}
+              </IconButton>
+            </Tooltip>
+
             {!user ? (
-              <Box sx={{ display: { xs: 'none', sm: 'flex' }, gap: 1, ml: 2 }}>
-                <Button component={RouterLink} to="/login" variant="text" sx={{ color: 'rgba(255,255,255,0.9)', textTransform: 'none' }}>Sign In</Button>
-                <Button component={RouterLink} to="/signup" variant="outlined" sx={{ color: 'white', border: '1px solid rgba(255,255,255,0.12)', textTransform: 'none', px: 2, bgcolor: 'rgba(255,255,255,0.02)' }}>Sign Up</Button>
+              <Box sx={{ display: 'flex', gap: 1 }}>
+                <Button component={RouterLink} to="/login" variant="text" sx={{ color: 'var(--text-primary)', textTransform: 'none', fontWeight: 700 }}>Sign In</Button>
+                <Button component={RouterLink} to="/signup" variant="contained" sx={{ textTransform: 'none', fontWeight: 700 }}>Sign Up</Button>
               </Box>
             ) : (
               <>
-                <RankBadge sx={{ display: { xs: 'none', sm: 'flex' }, minWidth: 0, maxWidth: { sm: 220, md: 300 } }}>
-                  <EmojiEvents sx={{ fontSize: 20, flexShrink: 0 }} />
-                  <Typography variant="body2" sx={{ fontWeight: 'bold', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {gameState?.rank || stats.rank} | Level {gameState?.level ?? stats.level} • {gameState?.coins ?? 0} coins
-                  </Typography>
-                </RankBadge>
+                <Tooltip title="Notifications">
+                  <StyledBadge badgeContent={unreadCount > 0 ? unreadCount : null} color="error">
+                    <IconButton sx={{ color: 'var(--text-primary)' }} onClick={() => navigate('/dashboard')}>
+                      {unreadCount > 0 ? <MailIcon /> : <Notifications />}
+                    </IconButton>
+                  </StyledBadge>
+                </Tooltip>
 
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: 2 }}>
-                  <Tooltip title={user.displayName || user.fullName || 'User'}>
+                <Tooltip title="Profile menu">
+                  <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
                     <Avatar
-                      component={RouterLink}
-                      to="/profile"
-                      alt={user.displayName || 'User'}
-                      src={user.photoURL}
-                      sx={{ width: 34, height: 34, border: '2px solid', borderColor: 'primary.main' }}
+                      alt={user?.displayName || user?.fullName || 'User'}
+                      src={user?.photoURL}
+                      sx={{
+                        width: 36,
+                        height: 36,
+                        border: '2px solid',
+                        borderColor: 'primary.main',
+                        background: 'linear-gradient(135deg, #14BF96, #1865F2)',
+                      }}
                     />
-                  </Tooltip>
-                  <Button onClick={handleLogout} variant="outlined" sx={{ color: 'white', borderColor: 'rgba(255,255,255,0.16)', textTransform: 'none' }}>Sign Out</Button>
-                </Box>
+                  </IconButton>
+                </Tooltip>
+                <Menu
+                  anchorEl={anchorElUser}
+                  open={Boolean(anchorElUser)}
+                  onClose={handleCloseUserMenu}
+                  PaperProps={{ sx: { mt: 1.2, minWidth: 180, borderRadius: 2 } }}
+                >
+                  <MenuItem onClick={() => { navigate('/profile'); handleCloseUserMenu(); }}>
+                    Profile
+                  </MenuItem>
+                  <MenuItem onClick={() => { navigate('/settings'); handleCloseUserMenu(); }}>
+                    Settings
+                  </MenuItem>
+                  <Divider />
+                  <MenuItem onClick={() => { handleLogout(); handleCloseUserMenu(); }}>
+                    <Typography sx={{ color: 'error.main' }}>Sign Out</Typography>
+                  </MenuItem>
+                </Menu>
               </>
             )}
-
-            <Tooltip title={unreadCount > 0 ? `${unreadCount} unread message${unreadCount !== 1 ? 's' : ''}` : 'No new messages'}>
-              <StyledBadge badgeContent={unreadCount > 0 ? unreadCount : null} color="error">
-                <IconButton 
-                  color="inherit"
-                  onClick={() => navigate('/dashboard')}
-                  sx={{
-                    '&:hover': {
-                      '& .MuiSvgIcon-root': {
-                        filter: 'drop-shadow(0 0 4px rgba(76, 170, 255, 0.8))',
-                      },
-                    },
-                  }}
-                >
-                  {unreadCount > 0 ? <MailIcon /> : <Notifications />}
-                </IconButton>
-              </StyledBadge>
-            </Tooltip>
-
-            <Box sx={{ flexGrow: 0, ml: 2 }}>
-              <IconButton color="primary" onClick={() => setSettingsOpen(true)}>
-                <SettingsIcon />
-              </IconButton>
-            </Box>
-
-            <Box sx={{ flexGrow: 0 }}>
-              <Tooltip title="Open settings">
-                <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
-                  <Avatar
-                    alt={user?.displayName || 'User'}
-                    src={user?.photoURL}
-                    sx={{
-                      border: '2px solid',
-                      borderColor: 'primary.main',
-                      boxShadow: '0 0 10px rgba(76, 170, 255, 0.5)',
-                    }}
-                  />
-                </IconButton>
-              </Tooltip>
-              <Menu
-                sx={{
-                  mt: '45px',
-                  '& .MuiPaper-root': {
-                    backgroundColor: '#132F4C',
-                    border: '1px solid rgba(76, 170, 255, 0.3)',
-                    boxShadow: '0 0 15px rgba(76, 170, 255, 0.2)',
-                  },
-                }}
-                id="menu-appbar"
-                anchorEl={anchorElUser}
-                anchorOrigin={{
-                  vertical: 'top',
-                  horizontal: 'right',
-                }}
-                keepMounted
-                transformOrigin={{
-                  vertical: 'top',
-                  horizontal: 'right',
-                }}
-                open={Boolean(anchorElUser)}
-                onClose={handleCloseUserMenu}
-              >
-                <MenuItem onClick={() => {
-                  navigate('/profile');
-                  handleCloseUserMenu();
-                }}>
-                  <Typography sx={{ color: '#fff' }}>Profile</Typography>
-                </MenuItem>
-                <MenuItem onClick={() => {
-                  handleLogout();
-                  handleCloseUserMenu();
-                }}>
-                  <Typography sx={{ color: '#FF4C4C' }}>Logout</Typography>
-                </MenuItem>
-              </Menu>
-            </Box>
           </Box>
         </Toolbar>
       </Container>
@@ -471,16 +545,8 @@ const Navbar = () => {
         anchor="left"
         open={mobileOpen}
         onClose={handleDrawerToggle}
-        ModalProps={{
-          keepMounted: true,
-        }}
-        PaperProps={{
-          sx: {
-            width: 280,
-            border: 'none',
-            boxShadow: '4px 0 20px rgba(0, 0, 0, 0.5)',
-          },
-        }}
+        ModalProps={{ keepMounted: true }}
+        PaperProps={{ sx: { width: 280, border: 'none', boxShadow: '4px 0 20px rgba(0, 0, 0, 0.2)' } }}
       >
         {drawer}
       </Drawer>

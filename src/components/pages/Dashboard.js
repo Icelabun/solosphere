@@ -4,65 +4,95 @@ import {
   Paper,
   Typography,
   Box,
-  Card,
-  CardContent,
-  Tabs,
-  Tab,
   Button,
   Stack,
-  useTheme,
+  Chip,
+  CircularProgress,
+  Checkbox,
+  List,
+  ListItem,
+  ListItemIcon,
+  ListItemText,
 } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import PageContainer from '../ui/PageContainer';
-import PageHeader from '../ui/PageHeader';
 import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
 import { useGameState } from '../../contexts/GameStateContext';
 import { useTimer } from '../../contexts/TimerContext';
 import { useGameIntegration } from '../../hooks/useGameIntegration';
-import UserMessages from '../features/UserMessages';
 import ProgressTracker from '../features/ProgressTracker';
 import TimerDisplay from '../features/TimerDisplay';
-import RewardDisplay from '../features/RewardDisplay';
 import RewardNotification from '../features/RewardNotification';
 import CelebrationAnimation from '../animations/CelebrationAnimation';
 import DailyLoginReward from '../features/DailyLoginReward';
-import { calculateLevel, calculateLevelProgress } from '../../utils/rewardCalculator';
+import { calculateLevelProgress } from '../../utils/rewardCalculator';
 import {
   PlayArrow,
-  AutoAwesome,
-  BarChart,
-  LocalLibrary,
   EmojiEvents as EmojiEventsIcon,
   Bolt,
+  LocalFireDepartment,
+  Star,
+  School,
+  CheckCircle,
+  Lock,
+  RocketLaunch,
+  AutoAwesome,
 } from '@mui/icons-material';
 
+const unitSections = [
+  {
+    title: 'Unit 1: React Fundamentals',
+    status: 'completed',
+    steps: [
+      { label: 'JSX & Components', status: 'done' },
+      { label: 'State & Props', status: 'done' },
+      { label: 'Practice Quiz', status: 'current' },
+    ],
+  },
+  {
+    title: 'Unit 2: Express API Design',
+    status: 'active',
+    steps: [
+      { label: 'Routes & Controllers', status: 'done' },
+      { label: 'Auth Middleware', status: 'current' },
+      { label: 'Deployment Prep', status: 'locked' },
+    ],
+  },
+  {
+    title: 'Boss Dungeon Battle',
+    status: 'locked',
+    steps: [
+      { label: 'Challenge Brief', status: 'locked' },
+      { label: 'Dungeon Run', status: 'locked' },
+      { label: 'Final Score', status: 'locked' },
+    ],
+  },
+];
+
+const masteryGoals = [
+  'Complete 1 quiz',
+  'Earn 100 XP',
+  'Clear 1 dungeon node',
+];
+
 const Dashboard = () => {
-  const { gameState, loading } = useGameState();
+  const { gameState } = useGameState();
   const { createTimer, getTimer } = useTimer();
-  const [activeTab, setActiveTab] = useState(0);
   const [showCelebration, setShowCelebration] = useState(null);
   const [lastReward, setLastReward] = useState(null);
   const [showRewardNotification, setShowRewardNotification] = useState(false);
 
   const { completeSession } = useGameIntegration();
 
-  // Create a default study timer if it doesn't exist
   useEffect(() => {
     const studyTimer = getTimer('study_timer');
     if (!studyTimer) {
-      createTimer('study_timer', 25 * 60, { // 25 minutes default
+      createTimer('study_timer', 25 * 60, {
         type: 'Study Session',
         onComplete: async (timer) => {
-          // Handle timer completion - complete the session
           const duration = timer.duration;
           try {
-            const rewards = await completeSession({
-              duration,
-              activityType: 'study_session',
-            });
-            
-            // Show reward notification
+            const rewards = await completeSession({ duration, activityType: 'study_session' });
             if (rewards && rewards.totalXP > 0) {
               setLastReward(rewards);
               setShowRewardNotification(true);
@@ -75,11 +105,9 @@ const Dashboard = () => {
     }
   }, [createTimer, getTimer, completeSession]);
 
-  // Check for level ups
   useEffect(() => {
     if (gameState.level > 1 && gameState.recentRewards.length > 0) {
       const latestReward = gameState.recentRewards[0];
-      // Only show if it's a new reward (within last 5 seconds)
       if (latestReward?.leveledUp && Date.now() - latestReward.timestamp < 5000) {
         setShowCelebration({
           type: 'level_up',
@@ -90,11 +118,9 @@ const Dashboard = () => {
     }
   }, [gameState.level, gameState.recentRewards]);
 
-  // Check for new achievements
   useEffect(() => {
     if (gameState.recentAchievements.length > 0) {
       const latestAchievement = gameState.recentAchievements[0];
-      // Only show if it's a new achievement (check unlockedAt timestamp)
       const achievementTime = new Date(latestAchievement.unlockedAt || 0).getTime();
       if (Date.now() - achievementTime < 5000) {
         setShowCelebration({
@@ -107,14 +133,16 @@ const Dashboard = () => {
   }, [gameState.recentAchievements]);
 
   const levelProgress = calculateLevelProgress(gameState.totalXP, gameState.level);
-  const xpForNextLevel = Math.pow(gameState.level, 2) * 100;
+  const masteryPercent = Math.min(100, Math.round(levelProgress * 100));
 
-  // Don't block rendering on loading - show UI with default values
+  const getStatusColor = (status) => {
+    if (status === 'done') return '#14BF96';
+    if (status === 'current') return '#FFB800';
+    return '#94A3B8';
+  };
 
   return (
     <PageContainer>
-      <PageHeader title="Dashboard" subtitle="Overview of your progress, streaks, and rewards" />
-      {/* Daily Login Reward Check */}
       <DailyLoginReward />
 
       {showCelebration && (
@@ -126,7 +154,6 @@ const Dashboard = () => {
         />
       )}
 
-      {/* Reward Notification Popup */}
       {showRewardNotification && lastReward && (
         <RewardNotification
           rewards={lastReward}
@@ -137,198 +164,250 @@ const Dashboard = () => {
         />
       )}
 
-      {/* User Stats Overview */}
-      <Grid container spacing={3} sx={{ mb: 3 }}>
-        <Grid item xs={12} md={3}>
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-            <Paper sx={{ p: 3, borderRadius: 3, bgcolor: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', boxShadow: '0 20px 60px rgba(0,0,0,0.18)' }}>
-              <Typography variant="overline" color="text.secondary" gutterBottom>
-                Level
+      <Paper
+        sx={{
+          p: { xs: 2.5, md: 4 },
+          mb: 3,
+          borderRadius: 4,
+          background: 'linear-gradient(135deg, rgba(20,191,150,0.08), rgba(24,101,242,0.08))',
+          border: '1px solid var(--border-color)',
+          boxShadow: 'var(--shadow-soft)',
+        }}
+      >
+        <Grid container spacing={3} alignItems="center">
+          <Grid item xs={12} md={8}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 1.5 }}>
+              <Chip label="Active Subject" color="primary" size="small" sx={{ fontWeight: 700 }} />
+              <Typography variant="overline" sx={{ color: 'var(--text-secondary)', letterSpacing: 1.5 }}>
+                FULL-STACK WEB DEVELOPMENT
               </Typography>
-              <Typography variant="h3" sx={{ fontWeight: 800 }}>
-                {gameState.level}
+            </Box>
+            <Typography variant="h4" sx={{ fontWeight: 900, mb: 1 }}>
+              Welcome back, Nebiyu! Ready to pick up where you left off?
+            </Typography>
+            <Typography variant="body1" sx={{ color: 'var(--text-secondary)', maxWidth: 560 }}>
+              You’re 76% through your current path. Resume your latest lesson and keep the streak alive.
+            </Typography>
+          </Grid>
+          <Grid item xs={12} md={4}>
+            <Paper
+              elevation={0}
+              sx={{
+                p: 2,
+                borderRadius: 3,
+                background: 'var(--bg-surface)',
+                border: '1px solid var(--border-color)',
+              }}
+            >
+              <Typography variant="caption" sx={{ color: 'var(--text-secondary)' }}>
+                Current lesson
               </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                {gameState.totalXP} XP total
+              <Typography variant="h6" sx={{ fontWeight: 800, my: 0.75 }}>
+                React Hooks & Effects
               </Typography>
+              <Button
+                component={RouterLink}
+                to="/study-dungeon"
+                variant="contained"
+                fullWidth
+                startIcon={<RocketLaunch />}
+                sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}
+              >
+                Resume Learning
+              </Button>
             </Paper>
-          </motion.div>
+          </Grid>
         </Grid>
-
-        <Grid item xs={12} md={3}>
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-            <Paper sx={{ p: 3, borderRadius: 3, bgcolor: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', boxShadow: '0 20px 60px rgba(0,0,0,0.18)' }}>
-              <Typography variant="overline" color="text.secondary" gutterBottom>
-                Streak
-              </Typography>
-              <Typography variant="h3" sx={{ fontWeight: 800, color: 'primary.main' }}>
-                {gameState.dailyStreak}
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                Days in a row
-              </Typography>
-            </Paper>
-          </motion.div>
-        </Grid>
-
-        <Grid item xs={12} md={3}>
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-            <Paper sx={{ p: 3, borderRadius: 3, bgcolor: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', boxShadow: '0 20px 60px rgba(0,0,0,0.18)' }}>
-              <Typography variant="overline" color="text.secondary" gutterBottom>
-                Sessions
-              </Typography>
-              <Typography variant="h3" sx={{ fontWeight: 800, color: 'secondary.main' }}>
-                {gameState.totalSessionsCompleted}
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                Completed sessions
-              </Typography>
-            </Paper>
-          </motion.div>
-        </Grid>
-
-        <Grid item xs={12} md={3}>
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
-            <Paper sx={{ p: 3, borderRadius: 3, bgcolor: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', boxShadow: '0 20px 60px rgba(0,0,0,0.18)' }}>
-              <Typography variant="overline" color="text.secondary" gutterBottom>
-                Accuracy
-              </Typography>
-              <Typography variant="h3" sx={{ fontWeight: 800 }}> {Math.round(gameState.averageAccuracy)}%</Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                Average quiz accuracy
-              </Typography>
-            </Paper>
-          </motion.div>
-        </Grid>
-      </Grid>
-
-      {/* Progress Tabs */}
-      <Paper sx={{ mb: 3 }}>
-        <Tabs value={activeTab} onChange={(e, newValue) => setActiveTab(newValue)} variant="scrollable" scrollButtons="auto">
-          <Tab label="Daily Progress" />
-          <Tab label="Weekly Progress" />
-          <Tab label="Monthly Progress" />
-        </Tabs>
       </Paper>
 
-      {activeTab === 0 && <ProgressTracker period="daily" />}
-      {activeTab === 1 && <ProgressTracker period="weekly" />}
-      {activeTab === 2 && <ProgressTracker period="monthly" />}
-
-      <Grid container spacing={3} sx={{ mt: 2 }}>
-        <Grid item xs={12} md={6}>
-          <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }}>
-            <TimerDisplay timerId="study_timer" />
-          </motion.div>
-        </Grid>
-
-        <Grid item xs={12} md={6}>
-          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 }}>
-            <Paper sx={{ p: 3, borderRadius: 3, bgcolor: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}>
-              <Typography variant="h6" gutterBottom>
-                Recent Rewards
-              </Typography>
-              {gameState.recentRewards.length > 0 ? (
-                <Box sx={{ maxHeight: 280, overflowY: 'auto', pr: 1 }}>
-                  {gameState.recentRewards.slice(0, 5).map((reward, index) => (
-                    <motion.div key={index} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * 0.08 }}>
-                      <Box sx={{ p: 2, mb: 1, borderRadius: 2, bgcolor: 'rgba(255,255,255,0.06)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: '1px solid rgba(255,255,255,0.08)' }}>
-                        <Box>
-                          <Typography variant="body1" fontWeight="bold">
-                            {reward.amount} XP
-                          </Typography>
-                          <Typography variant="caption" color="text.secondary">
-                            {reward.source}
-                          </Typography>
-                        </Box>
-                        {reward.leveledUp && (
-                          <Typography variant="caption" color="primary">
-                            LEVEL UP!
-                          </Typography>
-                        )}
-                      </Box>
-                    </motion.div>
-                  ))}
-                </Box>
-              ) : (
-                <Typography variant="body2" color="text.secondary">
-                  No rewards yet. Start studying to earn XP!
-                </Typography>
-              )}
-            </Paper>
-          </motion.div>
-        </Grid>
-
-        <Grid item xs={12} md={6}>
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
-            <Paper sx={{ p: 3, borderRadius: 3, bgcolor: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}>
-              <Typography variant="h6" gutterBottom>
-                Recent Activity
-              </Typography>
-              {gameState.recentActivities.length > 0 ? (
-                <Box sx={{ display: 'grid', gap: 1 }}>
-                  {gameState.recentActivities.slice(0, 5).map((activity, index) => (
-                    <motion.div key={index} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.06 }}>
-                      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                        • {activity.description || activity.type}
-                      </Typography>
-                    </motion.div>
-                  ))}
-                </Box>
-              ) : (
-                <Typography variant="body2" color="text.secondary">
-                  No recent activity
-                </Typography>
-              )}
-            </Paper>
-          </motion.div>
-        </Grid>
-
-        <Grid item xs={12} md={6}>
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }}>
-            <Paper sx={{ p: 3, borderRadius: 3, bgcolor: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}>
-              <Typography variant="h6" gutterBottom>
-                Quick Actions
-              </Typography>
-              <Stack spacing={2}>
-                <Button component={RouterLink} to="/dungeon" variant="contained" startIcon={<PlayArrow />} sx={{ justifyContent: 'flex-start', textTransform: 'none' }}>
-                  Launch Study Dungeon
-                </Button>
-                <Button component={RouterLink} to="/leaderboard" variant="outlined" startIcon={<EmojiEventsIcon />} sx={{ justifyContent: 'flex-start', textTransform: 'none', color: 'white', borderColor: 'rgba(255,255,255,0.16)' }}>
-                  View Leaderboard
-                </Button>
-                <Button variant="outlined" startIcon={<Bolt />} sx={{ justifyContent: 'flex-start', textTransform: 'none', color: 'white', borderColor: 'rgba(255,255,255,0.16)' }}>
-                  Boost XP
-                </Button>
-              </Stack>
-            </Paper>
-          </motion.div>
-        </Grid>
-
-        <Grid item xs={12} md={6}>
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}>
-            <Paper sx={{ p: 3, borderRadius: 3, bgcolor: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}>
-              <Typography variant="h6" gutterBottom>
-                Your Progress Pulse
-              </Typography>
-              <Box sx={{ display: 'grid', gap: 2 }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Typography variant="body2" color="text.secondary">XP per hour</Typography>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>+142</Typography>
-                </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Typography variant="body2" color="text.secondary">Active study days</Typography>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>19</Typography>
-                </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Typography variant="body2" color="text.secondary">New achievements</Typography>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>3</Typography>
-                </Box>
+      <Grid container spacing={3} sx={{ mb: 3 }}>
+        <Grid item xs={12} md={3}>
+          <Paper sx={{ p: 2.5, borderRadius: 3, background: 'var(--bg-card)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-soft)' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+              <Box sx={{ width: 42, height: 42, borderRadius: 2, background: 'rgba(255,184,0,0.12)', display: 'grid', placeItems: 'center', color: '#FFB800' }}>
+                <LocalFireDepartment fontSize="small" />
               </Box>
-            </Paper>
-          </motion.div>
+              <Typography variant="caption" sx={{ color: 'var(--text-secondary)', fontWeight: 700 }}>Streak</Typography>
+            </Box>
+            <Typography variant="h4" sx={{ fontWeight: 900 }}>{gameState?.dailyStreak ?? 5}</Typography>
+            <Typography variant="body2" sx={{ color: 'var(--text-secondary)' }}>days active</Typography>
+          </Paper>
+        </Grid>
+        <Grid item xs={12} md={3}>
+          <Paper sx={{ p: 2.5, borderRadius: 3, background: 'var(--bg-card)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-soft)' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+              <Box sx={{ width: 42, height: 42, borderRadius: 2, background: 'rgba(20,191,150,0.12)', display: 'grid', placeItems: 'center', color: '#14BF96' }}>
+                <Star fontSize="small" />
+              </Box>
+              <Typography variant="caption" sx={{ color: 'var(--text-secondary)', fontWeight: 700 }}>XP</Typography>
+            </Box>
+            <Typography variant="h4" sx={{ fontWeight: 900 }}>{gameState?.totalXP ?? 1250}</Typography>
+            <Typography variant="body2" sx={{ color: 'var(--text-secondary)' }}>energy points</Typography>
+          </Paper>
+        </Grid>
+        <Grid item xs={12} md={3}>
+          <Paper sx={{ p: 2.5, borderRadius: 3, background: 'var(--bg-card)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-soft)' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+              <Box sx={{ width: 42, height: 42, borderRadius: 2, background: 'rgba(24,101,242,0.12)', display: 'grid', placeItems: 'center', color: '#1865F2' }}>
+                <School fontSize="small" />
+              </Box>
+              <Typography variant="caption" sx={{ color: 'var(--text-secondary)', fontWeight: 700 }}>Level</Typography>
+            </Box>
+            <Typography variant="h4" sx={{ fontWeight: 900 }}>{gameState?.level ?? 8}</Typography>
+            <Typography variant="body2" sx={{ color: 'var(--text-secondary)' }}>current mastery level</Typography>
+          </Paper>
+        </Grid>
+        <Grid item xs={12} md={3}>
+          <Paper sx={{ p: 2.5, borderRadius: 3, background: 'var(--bg-card)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-soft)' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+              <Box sx={{ width: 42, height: 42, borderRadius: 2, background: 'rgba(34,197,94,0.12)', display: 'grid', placeItems: 'center', color: '#22C55E' }}>
+                <CheckCircle fontSize="small" />
+              </Box>
+              <Typography variant="caption" sx={{ color: 'var(--text-secondary)', fontWeight: 700 }}>Badge</Typography>
+            </Box>
+            <Typography variant="h4" sx={{ fontWeight: 900 }}>{masteryPercent}%</Typography>
+            <Typography variant="body2" sx={{ color: 'var(--text-secondary)' }}>current badge progress</Typography>
+          </Paper>
         </Grid>
       </Grid>
+
+      <Grid container spacing={3}>
+        <Grid item xs={12} lg={8}>
+          <Paper sx={{ p: 3, borderRadius: 3, background: 'var(--bg-card)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-soft)' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
+              <Box>
+                <Typography variant="overline" sx={{ color: 'var(--text-secondary)', letterSpacing: 1.4 }}>
+                  LEARNING PATH
+                </Typography>
+                <Typography variant="h5" sx={{ fontWeight: 800 }}>
+                  Course Progress
+                </Typography>
+              </Box>
+              <Chip label={`${masteryPercent}% overall mastery`} color="primary" sx={{ fontWeight: 700 }} />
+            </Box>
+
+            <Stack spacing={3}>
+              {unitSections.map((section, sectionIndex) => (
+                <Box key={section.title} sx={{ borderRadius: 3, p: 2.25, background: 'var(--bg-surface)', border: '1px solid var(--border-color)' }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>{section.title}</Typography>
+                    <Chip
+                      label={section.status === 'locked' ? 'Locked' : section.status === 'active' ? 'In Progress' : 'Completed'}
+                      size="small"
+                      color={section.status === 'locked' ? 'default' : section.status === 'active' ? 'warning' : 'success'}
+                      sx={{ fontWeight: 700 }}
+                    />
+                  </Box>
+
+                  <Box sx={{ display: 'grid', gap: 1.5 }}>
+                    {section.steps.map((step, index) => {
+                      const isDone = step.status === 'done';
+                      const isCurrent = step.status === 'current';
+                      const isLocked = step.status === 'locked';
+
+                      return (
+                        <Box key={step.label} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                          <Box
+                            sx={{
+                              width: 18,
+                              height: 18,
+                              borderRadius: '50%',
+                              border: `2px solid ${getStatusColor(step.status)}`,
+                              background: isDone ? getStatusColor(step.status) : isCurrent ? 'rgba(255,184,0,0.18)' : isLocked ? 'rgba(148,163,184,0.2)' : 'transparent',
+                              display: 'grid',
+                              placeItems: 'center',
+                              color: '#fff',
+                              flexShrink: 0,
+                            }}
+                          >
+                            {isDone ? <CheckCircle sx={{ fontSize: 12 }} /> : isLocked ? <Lock sx={{ fontSize: 10 }} /> : null}
+                          </Box>
+                          {index < section.steps.length - 1 && (
+                            <Box sx={{ width: 2, height: 16, background: 'var(--border-color)', ml: 0.6, mr: 0.2 }} />
+                          )}
+                          <Typography variant="body2" sx={{ fontWeight: isCurrent ? 800 : 600, color: isLocked ? 'var(--text-secondary)' : 'var(--text-primary)' }}>
+                            {step.label}
+                          </Typography>
+                        </Box>
+                      );
+                    })}
+                  </Box>
+                </Box>
+              ))}
+            </Stack>
+          </Paper>
+        </Grid>
+
+        <Grid item xs={12} lg={4}>
+          <Stack spacing={3}>
+            <Paper sx={{ p: 3, borderRadius: 3, background: 'var(--bg-card)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-soft)' }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+                <Typography variant="h6" sx={{ fontWeight: 800 }}>Mastery Summary</Typography>
+                <AutoAwesome color="primary" />
+              </Box>
+              <Box sx={{ display: 'flex', justifyContent: 'center', py: 1 }}>
+                <Box sx={{ position: 'relative', display: 'grid', placeItems: 'center' }}>
+                  <CircularProgress
+                    variant="determinate"
+                    value={masteryPercent}
+                    size={120}
+                    thickness={7}
+                    sx={{ color: '#14BF96' }}
+                  />
+                  <Box sx={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center' }}>
+                    <Typography variant="h5" sx={{ fontWeight: 900 }}>{masteryPercent}%</Typography>
+                  </Box>
+                </Box>
+              </Box>
+              <Typography variant="body2" sx={{ textAlign: 'center', color: 'var(--text-secondary)' }}>
+                Overall course completion
+              </Typography>
+            </Paper>
+
+            <Paper sx={{ p: 3, borderRadius: 3, background: 'var(--bg-card)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-soft)' }}>
+              <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>Daily Goals</Typography>
+              <List disablePadding>
+                {masteryGoals.map((goal) => (
+                  <ListItem key={goal} disablePadding sx={{ py: 0.6 }}>
+                    <ListItemIcon sx={{ minWidth: 36 }}>
+                      <Checkbox edge="start" checked={goal !== 'Clear 1 dungeon node'} sx={{ color: '#14BF96', '&.Mui-checked': { color: '#14BF96' } }} />
+                    </ListItemIcon>
+                    <ListItemText primary={goal} sx={{ '& .MuiListItemText-primary': { color: 'var(--text-primary)' } }} />
+                  </ListItem>
+                ))}
+              </List>
+            </Paper>
+
+            <Paper sx={{ p: 3, borderRadius: 3, background: 'linear-gradient(135deg, rgba(20,191,150,0.12), rgba(24,101,242,0.08))', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-soft)' }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+                <Typography variant="h6" sx={{ fontWeight: 800 }}>Study Dungeon Challenge</Typography>
+                <Bolt color="warning" />
+              </Box>
+              <Typography variant="body2" sx={{ color: 'var(--text-secondary)', mb: 2 }}>
+                Clear your next dungeon node and earn a bonus reward streak.
+              </Typography>
+              <Button component={RouterLink} to="/dungeon" variant="contained" fullWidth startIcon={<PlayArrow />} sx={{ textTransform: 'none', fontWeight: 700 }}>
+                Enter Dungeon
+              </Button>
+            </Paper>
+          </Stack>
+        </Grid>
+      </Grid>
+
+      <Paper sx={{ mt: 3, p: 3, borderRadius: 3, background: 'var(--bg-card)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-soft)' }}>
+        <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>Progress Snapshot</Typography>
+        <ProgressTracker period="daily" />
+      </Paper>
+
+      <Box sx={{ mt: 3 }}>
+        <TimerDisplay timerId="study_timer" />
+      </Box>
+
+      <Box sx={{ mt: 3 }}>
+        <Button component={RouterLink} to="/leaderboard" variant="outlined" startIcon={<EmojiEventsIcon />} sx={{ textTransform: 'none', fontWeight: 700 }}>
+          View Leaderboard
+        </Button>
+      </Box>
     </PageContainer>
   );
 };

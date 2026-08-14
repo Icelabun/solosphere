@@ -28,6 +28,9 @@ import Quests from './components/pages/Quests';
 import Achievements from './components/pages/Achievements';
 import QuizSystem from './components/features/QuizSystem';
 import RewardsDashboard from './components/pages/RewardsDashboard';
+import SettingsPage from './components/pages/SettingsPage';
+import SubjectsPage from './components/pages/SubjectsPage';
+import ShopPage from './components/pages/ShopPage';
 import AdminLogin from './components/admin/AdminLogin';
 import AdminDashboard from './components/admin/AdminDashboard';
 import ProtectedRoute from './components/layout/ProtectedRoute';
@@ -125,6 +128,21 @@ const App = () => {
     {
       path: "/profile",
       element: <ProtectedRoute>{withNavbar(Profile)}</ProtectedRoute>,
+      errorElement: <ErrorPage />,
+    },
+    {
+      path: "/settings",
+      element: <ProtectedRoute>{withNavbar(SettingsPage)}</ProtectedRoute>,
+      errorElement: <ErrorPage />,
+    },
+    {
+      path: "/subjects",
+      element: <ProtectedRoute>{withNavbar(SubjectsPage)}</ProtectedRoute>,
+      errorElement: <ErrorPage />,
+    },
+    {
+      path: "/shop",
+      element: <ProtectedRoute>{withNavbar(ShopPage)}</ProtectedRoute>,
       errorElement: <ErrorPage />,
     },
     {

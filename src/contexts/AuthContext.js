@@ -18,6 +18,12 @@ const MOCK_USER = {
     healingPotion: 1,
   },
   photoURL: '',
+  gradeLevel: 'Grade 11',
+  stream: 'Natural Science',
+  selectedSubjects: ['Mathematics', 'Physics', 'Biology'],
+  dateOfBirth: '2007-05-15',
+  avatar: 'Code Wizard',
+  primaryGoal: 'National Exam Prep',
 };
 
 export const AuthProvider = ({ children }) => {
@@ -46,6 +52,7 @@ export const AuthProvider = ({ children }) => {
       email,
       displayName: MOCK_USER.fullName,
       role: 'student',
+      profileComplete: true,
     };
 
     setUser(sessionUser);
@@ -55,7 +62,7 @@ export const AuthProvider = ({ children }) => {
     return sessionUser;
   };
 
-  const signup = async ({ fullName, email, password }) => {
+  const signup = async ({ fullName, email, password, ...profileData }) => {
     if (!fullName || !email || !password) {
       throw new Error('All fields are required.');
     }
@@ -79,6 +86,14 @@ export const AuthProvider = ({ children }) => {
       },
       photoURL: '',
       role: 'student',
+      gradeLevel: profileData.gradeLevel || 'Grade 9',
+      stream: profileData.stream || 'Natural Science',
+      selectedSubjects: profileData.selectedSubjects || ['Mathematics'],
+      dateOfBirth: profileData.dateOfBirth || '',
+      avatar: profileData.avatar || 'Code Wizard',
+      primaryGoal: profileData.primaryGoal || 'National Exam Prep',
+      preferredSubjects: profileData.selectedSubjects || ['Mathematics'],
+      profileComplete: true,
     };
 
     setUser(sessionUser);
@@ -107,6 +122,7 @@ export const AuthProvider = ({ children }) => {
     logout,
     updateUser,
     isAuthenticated: !!user,
+    isNewUser: !!user && user.profileComplete === false,
   };
 
   return (
